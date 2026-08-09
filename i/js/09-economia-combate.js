@@ -1023,7 +1023,14 @@ function tickUnits(g){
     let foe = chooseTarget(u, g);
     let fd = foe ? dist(u, foe) : 1e9;
     /* (v0.24) Os GRISES (team 2) non teñen HQ inimigo: requisan robots, non edificios */
-    const hqFoe = u.team === 2 ? null : g.hq[1-u.team];
+    /* (v1.07) E UNHA BASE OCULTA NON É UN BRANCO. Nunha operación de
+       campaña os dous HQ seguen existindo por dentro —o motor cóntaos
+       para mil cousas— pero non se debuxan. O que pasaba era que a
+       unidade do xogador, ao achegarse a esa esquina, empezaba a
+       disparar soa contra algo que non estaba na pantalla: son de
+       impacto, fogonazos, e nada que ver. Se non se ve, non se dispara. */
+    const _hqRaw = u.team === 2 ? null : g.hq[1-u.team];
+    const hqFoe = (_hqRaw && !_hqRaw.oculto) ? _hqRaw : null;
     const dHq = hqFoe ? Math.hypot(u.x-(hqFoe.x+hqFoe.w/2), u.y-(hqFoe.y+hqFoe.h/2)) : 1e9;
 
     if(u.cool>0) u.cool--;
@@ -1804,6 +1811,19 @@ function tickUnits(g){
     }
     if(vivos2 > 0) g._waveBreather = false;
   }
+  /* (v1.07) OS GRISES NON ENTRAN NUNHA OPERACIÓN DE CAMPAÑA salvo que
+     a operación os chame.
+
+     Isto era o que facía inxogable a operación 1: a misión declara
+     `garnicion: []` e cero hostís, pero a brigada de recuperación de
+     ÓPTIMA ten o SEU PROPIO temporizador aquí, á marxe da produción e do
+     aiTimer que apaga opIniciar. Aos 45 segundos aparecían seis
+     unidades brancas —team 2, paleta metal— e masacraban a todo o mundo
+     sen que nada o anunciase.
+
+     E as probas non o vían porque comprobaban `team === 1`. Os Grises
+     son o 2. Agora compróbanse todos os bandos que non son o teu. */
+  if(g.senBases && !(g.operacion && g.operacion.grises)) g._greysTried = true;
   if(g.modo !== 'crisol' && g.modo !== 'pvp' && !g._greysTried && g.t > 2700 && DATA.opCount >= 3){
     g._greysTried = true;
     if(rnd() < 0.30) spawnGreys(g);

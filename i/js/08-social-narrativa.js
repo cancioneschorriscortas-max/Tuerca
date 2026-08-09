@@ -31,6 +31,18 @@ function addSubquest(g, q){
 function renderSqPanel(g){
   const panel = ensureSqPanel();
   const activas = (g.subquests || []).filter(q => !q._gone);
+  /* (v1.07) NUNHA OPERACIÓN DE CAMPAÑA NON HAI CAIXA FLOTANTE.
+
+     Este panel é `position:fixed` a 230 píxeles do alto, feito para o
+     modo libre, onde a columna da dereita é longa. Nunha operación a
+     columna é curta e a caixa caíalle enriba, tapando xusto a liña de
+     RESTOS. E ademais mentía no título: chamáballe MISIÓNS, en plural
+     e en morado de secundaria, ao único obxectivo que hai.
+
+     Na campaña o obxectivo vai DENTRO da columna, arriba de todo, que
+     é onde ten que estar o que che mandaron facer. Faino
+     `squadPanelHTML`. */
+  if(g && g.senBases){ panel.style.display = 'none'; return; }
   if(!activas.length || !g || g.over){ panel.style.display = 'none'; return; }
   panel.style.display = '';
   const list = panel.querySelector('#sqList');
@@ -381,6 +393,19 @@ const REQUISAS_OPTIMA_ML = {
   ],
 };
 function spawnGreys(g){
+  /* (v1.07) A BRIGADA NON ENTRA NUNHA OPERACIÓN DE CAMPAÑA.
+
+     Isto é o que facía inxogable a operación 1. A misión declara cero
+     hostís e apaga a produción e o temporizador da IA, pero a requisa
+     ten temporizador PROPIO en simStep: aos corenta e cinco segundos
+     aparecían de catro a seis unidades brancas —equipo 2, paleta
+     metal— e liquidaban a un GRUNT sen arma nin explicación.
+
+     A garda vai AQUÍ DENTRO e non só na chamada. Unha operación de
+     campaña que queira Grises pídeos por `operacion.grises`, e o
+     que non os pide non pode recibilos por unha chamada nova que
+     alguén engada mañá noutro sitio. */
+  if(g.senBases && !(g.operacion && g.operacion.grises)) return false;
   const n = 4 + Math.floor(rnd() * 3);   /* 4-6 */
   const dende = rnd() < 0.5 ? 'norte' : 'sur';
   const y0 = dende === 'norte' ? 30 : H - 30;
@@ -405,6 +430,7 @@ function spawnGreys(g){
     radio(`▣ ÓPTIMA: ${_rq[Math.floor(rnd()*_rq.length)]}`, '#e8c060');
     sfxT('voice_blip', 200, 'OPTIMA');
   }, 2500);
+  return true;
 }
 
 function tickHQ(g){

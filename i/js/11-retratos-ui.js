@@ -585,7 +585,23 @@ function squadPanelHTML(g, sel){
     const alive = g.units.filter(u=>u.team===PT && !u.dead);
     const sectorsOwn = g.sectors.filter(s=>s.owner===PT).length;
     html += `<div class="ph-sub">${TXT('ui.vivasOp', {n: alive.length, op: DATA.opCount+1})}</div>`;
-    html += `<div class="ph-section"><b>${TXT('ui.sectores')}</b>${sectorsOwn} / ${g.sectors.length}</div>`;
+    /* (v1.07) O OBXECTIVO DA OPERACIÓN VAI AQUÍ, e non nunha caixa
+       flotante por riba da columna. É o único que che mandaron facer:
+       ocupa o primeiro sitio, non un rótulo morado que tapa o resto.
+       E onde había SECTORES —0/0 sempre, porque unha operación non
+       leva— vai o reconto do que si estás a facer. */
+    const _obx = g.senBases && (g.subquests || []).find(q => q.campana && !q._gone);
+    if(_obx){
+      const _n = _obx.progressMax || 0;
+      const _p = Math.min(_obx.progress || 0, _n);
+      html += `<div class="ph-section" style="border-left:2px solid #c8a86a; padding-left:6px;">`
+        + `<b style="color:#e8c060;">${_obx.titulo}</b>`
+        + `<div class="small" style="color:#9a8a70;">${_obx.desc}</div>`
+        + (_n ? `<div style="color:#7fdc7f;">${_p} / ${_n}</div>` : '')
+        + `</div>`;
+    } else {
+      html += `<div class="ph-section"><b>${TXT('ui.sectores')}</b>${sectorsOwn} / ${g.sectors.length}</div>`;
+    }
     html += `<div class="ph-section"><b>${TXT('ui.bajasHdr')}</b>${TXT('ui.bajasDet', {e: g.kills[PT], p: g.units.filter(u=>u.team===PT && u.dead).length})}</div>`;
     if(g.remains.filter(r=>!r.expired).length){
       const open = g.remains.filter(r=>!r.expired && !r.secured).length;

@@ -208,6 +208,49 @@ proba('un diálogo de operación para a simulación', async () => {
   afirmar(!S.window._opPausa, 'e ao limpar a operación ten que soltala');
 });
 
+proba('dentro dunha planta non chove', async () => {
+  /* O tempo é un sistema do modo libre, que se xoga ao aire libre.
+     Nunha planta pechada o mando anunciaba «Meteoroloxía: Chuvia,
+     visibilidade ao 80%» mentres o xogador miraba un chan de baldosas
+     baixo teito. Compróbanse varias sementes: cunha soa non se ve. */
+  const S = cargarXogo();
+  await asentar();
+  for (let s = 1; s <= 8; s++) {
+    S.window._biomaPedido = 'INTERIOR';
+    S.window._plantaPedida = 'NAVE';
+    S.window._operacion = opRescate();
+    const g = novaBatalla(S, { op: 2, semente: s });
+    afirmar(g.clima && g.clima.id === 'CLARO',
+      `semente ${s}: dentro dun edificio non pode haber ${g.clima && g.clima.id}`);
+  }
+});
+
+proba('non se dispara a unha base que non se ve', async () => {
+  /* Os dous HQ seguen existindo por dentro nunha operación, só que
+     ocultos. E o motor daballes automaticamente: a unidade do xogador
+     chegaba á esquina, empezaba a soar o disparo e a facer fogonazos
+     contra un edificio que non estaba debuxado. Desde fóra iso non é
+     un bug de renderizado, é un xogo que fai cousas soas. */
+  const S = cargarXogo();
+  await asentar();
+  const g = await arrancar(S, opRescate());
+  const hq = g.hq[1];
+  afirmar(hq.oculto, 'nunha operación o HQ inimigo ten que estar oculto');
+  const vidaAntes = hq.hp;
+
+  const meu = g.units.find((u) => u.team === 0 && !u.dead);
+  const simStep = S.aval('simStep');
+  for (let i = 0; i < 300 && !g.over; i++) {
+    /* Pegado á base, que é o peor caso: dentro de calquera alcance. */
+    meu.x = hq.x + hq.w / 2 + 12; meu.y = hq.y + hq.h / 2;
+    meu.tx = meu.x; meu.ty = meu.y; meu.waypoints = [];
+    meu.hp = meu.max;
+    simStep(g);
+  }
+  afirmar(hq.hp === vidaAntes,
+    `a base oculta perdeu ${vidaAntes - hq.hp} de vida a mans do xogador`);
+});
+
 proba('a operación 1 non ten un só hostil', async () => {
   /* Non é un descoido, é a regra: as unidades de TUERCA disparan soas a
      calquera hostil en rango, así que "o xogador aínda non matou a
@@ -218,10 +261,26 @@ proba('a operación 1 non ten un só hostil', async () => {
   S.window._biomaPedido = 'INTERIOR';
   S.window._plantaPedida = op.planta;
   S.window._operacion = op;
-  const g = novaBatalla(S, { op: 0, semente: 11 });
+  /* O PEOR CASO A PROPÓSITO: a brigada gris esixe `opCount >= 3` para
+     entrar, así que unha proba que empeza en 0 nunca a vería. Aquí
+     ábreselle a porta de par en par e aínda así non pode aparecer. */
+  const g = novaBatalla(S, { op: 6, semente: 11 });
 
-  afirmar(g.units.filter((u) => u.team === 1).length === 0,
-    'a primeira misión non pode ter ningún inimigo');
+  /* TODOS os bandos que non son o teu, non só o 1. Os Grises son o
+     equipo 2 e entraban por un temporizador propio: a proba dicía que
+     non había inimigos mentres seis unidades brancas masacraban a todo
+     o mundo aos corenta e cinco segundos.
+
+     E compróbase DESPOIS de avanzar: o temporizador dos Grises dispara
+     no paso 2700, e mirar só o comezo é o motivo exacto de que isto
+     chegase ao xogador. */
+  const mirarHostis = (cando) => {
+    const h = g.units.filter((u) => u.team !== 0 && !u.inerte && !u.dead);
+    afirmar(h.length === 0,
+      `a primeira misión non pode ter ningún hostil (${cando}); hai ${h.length}` +
+      ` do equipo ${[...new Set(h.map((u) => u.team))].join(',')}`);
+  };
+  mirarHostis('ao empezar');
   afirmar(g.sectors.length === 0, 'nin sectores');
   afirmar(g.radar.oculto, 'nin radar');
   afirmar(g.hq.every((h) => h.oculto), 'nin bases');
@@ -235,6 +294,16 @@ proba('a operación 1 non ten un só hostil', async () => {
     'o que estaba intentando liberar a outro non pode ter arma: por iso non podía');
   afirmar(g.remains.filter((r) => r.escenario).length > 0,
     'faltan os restos vellos do camiño de volta');
+
+  /* E CHÁMASE Á REQUISA Á MAN. Non abonda con avanzar o reloxo: a
+     brigada entra cun dado do 30%, así que unha proba que só simula
+     un minuto pasa en verde a maioría das veces aínda co fallo posto
+     —comprobeino, e pasaba—. O que se esixe aquí é que nin sequera
+     chamándoa directamente poida meter a alguén. */
+  afirmar(S.aval('spawnGreys')(g) === false,
+    'a brigada de requisa non pode entrar nunha operación de campaña');
+  avanzar(S, g, 3400);
+  mirarHostis('pasado o minuto e coa requisa chamada á man');
 });
 
 proba('un desconectado asustado afástase, e deixa de facelo cos xa recuperados', async () => {

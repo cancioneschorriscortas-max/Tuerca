@@ -1264,6 +1264,13 @@ const CLIMAS = [
   {id:'NOITE',  label:'Operación nocturna', vis:0.75, tint:'rgba(8,8,28,0.30)',  p:0.15},
 ];
 function pickClima(){
+  /* (v1.07) DENTRO NON CHOVE. O tempo é un sistema do modo libre, que
+     é ao aire libre; nunha planta pechada saía «HQ: Meteoroloxía:
+     Chuvia. Visibilidade reducida ao 80%» mentres o xogador miraba un
+     chan de baldosas baixo teito. Un detalle así non se perdoa porque
+     é o único que lle di ao xogador se o mundo está pensado ou non.
+     Dentro sempre despexado: hai luz artificial e xa está. */
+  if((window._bioma || 'VERDE') === 'INTERIOR') return CLIMAS[0];
   let r = rnd();
   for(const c of CLIMAS){ r -= c.p; if(r <= 0) return c; }
   return CLIMAS[0];

@@ -111,7 +111,10 @@ function opIniciar(g){
     if(o.titulo) t[0] = o.titulo;
     if(o.desc !== undefined) t[1] = o.desc;
     g._sqOp = addSubquest(g, {
-      tipo: 'OPERACION', x: cen.x, y: cen.y,
+      /* `campana` marca que ESTE non é unha secundaria: é o obxectivo.
+         Léeo `squadPanelHTML` para poñelo dentro da columna da dereita
+         no canto da caixa morada flotante, que lle caía enriba. */
+      tipo: 'OPERACION', campana: true, x: cen.x, y: cen.y,
       titulo: t[0], desc: t[1],
       progress: 0, progressMax: o.tipo === 'DEFENSA' ? o.ata : o.n,
     });
