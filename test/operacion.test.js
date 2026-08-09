@@ -503,3 +503,48 @@ proba('os desconectados non se amorean', async () => {
   afirmar(ds[1] > 80,
     `dous desconectados a ${Math.round(ds[1])} px: iso é un montón, non un mapa`);
 });
+
+proba('un ATRAPADO ten cascallos enriba de verdade', async () => {
+  /* Isto marcábase e COMPROBÁBASE —`inWall` sobre a súa cela— pero nunca
+     se poñía nada. Xogando, os cinco desconectados estaban de pé no
+     medio da nave sen nada que quitarlles: existía a comprobación da
+     mecánica e non a mecánica. */
+  const S = cargarXogo();
+  await asentar();
+  const op = S.aval('campanaOperacion')(1);
+  S.window._biomaPedido = 'INTERIOR';
+  S.window._plantaPedida = op.planta;
+  S.window._operacion = op;
+  const g = novaBatalla(S, { op: 0, semente: 11 });
+
+  const inWall = S.aval('inWall');
+  const atr = g.units.filter((u) => u.inerte && u.estadoInerte === 'ATRAPADA');
+  afirmar(atr.length >= 1, 'a misión ten que traer atrapados');
+  for (const u of atr) {
+    afirmar(!!inWall(g, u.x, u.y),
+      `${u.id} está marcado como atrapado e non ten nada enriba`);
+  }
+  afirmar(g.walls.some((w) => w.cascallo), 'faltan os cascallos');
+  afirmar((g.craters || []).length > 0,
+    'a orde di que houbo unha explosión: ten que verse algún cráter');
+});
+
+proba('ao cumprir o obxectivo prográmase o peche', async () => {
+  /* O ramo de campaña de tickEnd remataba cun `return` que saltaba a
+     liña que chama a endBattle. A operación rematábase por dentro e a
+     pantalla quedaba parada para sempre: nin informe, nin mensaxe, nin
+     nada que premer. */
+  const S = cargarXogo();
+  await asentar();
+  const g = await arrancar(S, {
+    id: 'proba-peche', planta: 'NAVE',
+    obxectivo: { tipo: 'RESCATE', n: 1 },
+    garnicion: [], inertes: [{ cls: 'GRUNT', n: 1, onde: 'NAVE' }], gatillos: [],
+  });
+  const inerte = g.units.find((u) => u.inerte);
+  inerte.inerte = false; inerte.team = 0; g.rescatados = 1;
+  avanzar(S, g, 4);
+  afirmar(g.over && g.result === 'victory', `resultado ${g.result}`);
+  afirmar(g._pecheProgramado === true,
+    'sen programar o peche a pantalla queda colgada ao gañar');
+});

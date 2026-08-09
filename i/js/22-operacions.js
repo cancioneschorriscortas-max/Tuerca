@@ -252,6 +252,23 @@ function opColocarInertes(g){
       u.name = (d.nomes && d.nomes[i]) || u.name;
       if(repar){ u.hp = Math.max(1, Math.round(u.max * 0.30)); }
       u.tx = u.x; u.ty = u.y; u.waypoints = [];
+      /* ATRAPADA TEN QUE TER ALGO ENRIBA.
+
+         Isto marcábase e comprobábase —`inWall` sobre a súa cela— pero
+         NUNCA SE POÑÍA NADA. Xogando, os cinco desconectados estaban de
+         pé no medio da nave sen que houbese que quitarlles nada: a
+         metade da mecánica da misión non existía, só a súa comprobación.
+
+         Póñense tres bloques: o da súa propia cela e dous ao lado, para
+         que se lean como un derrubamento e non como un ladrillo. Son
+         tabiques, así que se rompen a tiros —o primeiro disparo do
+         xogo— e ao caer o chan ábrese de verdade. */
+      if(u.estadoInerte === 'ATRAPADA'){
+        for(const [dx, dy] of [[0, 0], [-1, 0], [0, -1]]){
+          g.walls.push({x: u.x + dx*TILE_SIZE, y: u.y + dy*TILE_SIZE,
+                        hp: 90, max: 90, destroyed: false, tabique: true, cascallo: true});
+        }
+      }
       g.units.push(u);
     }
   }
@@ -410,7 +427,25 @@ function opColocarSabotaxes(g){
    ============================================================ */
 function opColocarEscenario(g){
   const e = OP.escenario;
-  if(!e || !e.restos) return;
+  if(!e) return;
+  /* (v1.07) A EXPLOSIÓN TEN QUE VERSE.
+
+     A orde de saída di que houbo unha explosión na fundición, e a nave
+     estaba impecable: chan limpo, ningún cráter, ningún corpo. O
+     escenario contaba unha cousa e o texto outra.
+
+     Os cráteres xa existen no motor (`g.craters`, as cicatrices que
+     deixan os obuses) e debúxanse sós; aquí só hai que poñelos. */
+  if(e.crateres){
+    const ocos = opOcosDe(g, e.onde || 'NAVE', e.crateres);
+    g.craters = g.craters || [];
+    for(let i = 0; i < e.crateres; i++){
+      const p = ocos[i];
+      if(!p) break;
+      g.craters.push({x: p.x + (i%3)*7 - 7, y: p.y + (i%2)*8 - 4, r: 11 + (i % 4) * 4});
+    }
+  }
+  if(!e.restos) return;
   const ocos = opOcosDe(g, e.onde, e.restos);
   for(let i = 0; i < e.restos; i++){
     const p = ocos[i];
@@ -586,17 +621,30 @@ function opCaixaDialogo(){
      Agora ocupa a pantalla enteira cun veo lixeiro: a escena séguese
      vendo por detrás, queda claro que está detida, e o clic vale en
      calquera sitio. */
+  /* (v1.07) VISIBLE SEN ESTORBAR, que é o punto medio das dúas queixas.
+
+     Primeiro estaba en `bottom:0`, por baixo do rexistro de radio e
+     case fóra de pantalla: o xogo paraba e non se vía nada. Despois
+     púxose a pantalla enteira cun veo, e entón molestaba — tapaba o
+     mapa xusto cando o xogador quere mirar o mapa.
+
+     O que queda: unha barra baixa, sen veo por riba da escena, con
+     bordo aceso para que se vexa que está detida, e un plano de clic
+     invisible por detrás para que premer en calquera sitio avance. Ver
+     e non tapar. */
   _opCaixa.style.cssText = 'position:fixed; inset:0; z-index:60; display:none;' +
     'align-items:flex-end; justify-content:center; cursor:pointer;' +
-    'background:rgba(4,6,8,0.42); font-family:Courier New;';
+    'background:transparent; pointer-events:auto; font-family:Courier New;';
   _opCaixa.innerHTML =
-    '<div style="width:min(880px,94%); margin:0 0 6vh; padding:18px 24px;' +
-         'background:rgba(6,8,10,0.97); border:1px solid #6a5a2a;' +
-         'box-shadow:0 12px 40px rgba(0,0,0,0.75);">' +
-      '<div id="opVoz" style="color:#e8c060; font-size:12px; letter-spacing:2px; margin-bottom:6px;"></div>' +
-      '<div id="opTxt" style="color:#d8d5c8; font-size:16px; line-height:1.55;"></div>' +
-      '<div style="color:#8a8478; font-size:11px; margin-top:12px; letter-spacing:1px;">' +
-        '▮ OPERACIÓN DETIDA — espazo ou clic para seguir</div>' +
+    '<div style="width:min(920px,96%); margin:0 0 10px; padding:12px 18px;' +
+         'background:rgba(6,8,10,0.96); border:1px solid #8a7a40;' +
+         'border-left:4px solid #e8c060; box-shadow:0 6px 26px rgba(0,0,0,0.8);">' +
+      '<div style="display:flex; align-items:baseline; gap:14px;">' +
+        '<span id="opVoz" style="color:#e8c060; font-size:12px; letter-spacing:2px; white-space:nowrap;"></span>' +
+        '<span id="opTxt" style="color:#d8d5c8; font-size:15px; line-height:1.45;"></span>' +
+      '</div>' +
+      '<div style="color:#8a8478; font-size:10px; margin-top:7px; letter-spacing:1px;">' +
+        '▮ detida — espazo ou clic</div>' +
     '</div>';
   document.body.appendChild(_opCaixa);
   return _opCaixa;

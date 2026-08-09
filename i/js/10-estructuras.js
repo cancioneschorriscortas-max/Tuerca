@@ -554,6 +554,20 @@ function tickEnd(g){
     opTick(g);
     const r = opResultado(g);
     if(r){ g.over = true; g.result = r; }
+    /* E PROGRAMAR O PECHE. Este `return` saltaba a liña do final desta
+       función que chama a endBattle, así que ao cumprir o obxectivo a
+       operación remataba por dentro e a pantalla quedaba parada para
+       sempre: sen informe, sen mensaxe e sen nada que premer.
+       Espérase un pouco máis se hai un diálogo aberto —a última liña da
+       misión dise ANTES do informe, non por baixo del. */
+    if(g.over && !g._pecheProgramado){
+      g._pecheProgramado = true;
+      const pechar = () => {
+        if(window._opPausa){ setTimeout(pechar, 200); return; }
+        endBattle(g);
+      };
+      setTimeout(pechar, 700);
+    }
     return;
   }
   if(g.hq[ET].hp<=0){ g.over=true; g.result='victory'; g._munKO = g.modo === 'mundial'; }
@@ -1249,8 +1263,14 @@ function draw(g){
       ctx.save();
       ctx.fillStyle = 'rgba(18,14,10,0.5)';
       ctx.beginPath(); ctx.ellipse(cr.x, cr.y, cr.r, cr.r*0.72, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(60,48,36,0.6)'; ctx.lineWidth = 1;
+      /* (v1.07) Bordo ACESO, non escuro. Un cráter debuxado só con
+         negro sobre un chan escuro non se ve, e nunha misión que empeza
+         cunha explosión os cráteres son a proba de que houbo unha. O
+         labio queimado é o que fai que se lea. */
+      ctx.strokeStyle = 'rgba(150,120,88,0.55)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(cr.x, cr.y, cr.r, cr.r*0.72, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(30,22,16,0.7)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(cr.x, cr.y, cr.r-2, (cr.r-2)*0.72, 0, 0, 7); ctx.stroke();
       ctx.restore();
     }
   }
@@ -1276,7 +1296,12 @@ function draw(g){
         /* Hash da cela: a mesma planta pon sempre o mesmo obxecto no
            mesmo sitio, e non baila entre fotogramas. */
         const h = ((cx * 73856093) ^ (cy * 19349663)) >>> 0;
-        if((h % 100) < 45) continue;                  /* nin todas as celas */
+        /* (v1.07) MOITO MÁIS ESPARSOS. Estaba en 45 e nunha planta con
+           moito escombro iso alfombraba a nave de caixas: parecía un
+           almacén ordenado, os obxectivos perdíanse no medio, e nunha
+           misión que empeza cunha explosión iso conta o contrario do
+           que se quere. Un prop é un acento, non un chan. */
+        if((h % 100) < 88) continue;
         const def = PROPS_INTERIOR[h % PROPS_INTERIOR.length];
         const img = ASSETS[def.clave];
         if(!img) continue;

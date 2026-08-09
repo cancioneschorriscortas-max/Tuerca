@@ -55,9 +55,11 @@ const OP1 = {
     {cls: 'GRUNT', n: 5, onde: 'NAVE',
      estados: ['PERDIDA', 'ASUSTADA', 'ATRAPADA', 'ATRAPADA', 'AXUDANDO']},
   ],
-  /* Restos vellos de camiño á saída. Non son obxectivo e non se poden
-     recuperar: están para que o xogador se pregunte que pasou aquí. */
-  escenario: {restos: 7, onde: 'DEPENDENCIAS'},
+  /* A ESCENA DA EXPLOSIÓN. Estaba nas dependencias, que é a outra punta
+     da planta: o xogador non pasaba por alí e a nave —onde si pasa—
+     quedaba impecable mentres a orde de saída falaba dunha explosión.
+     Agora vai onde está a misión. */
+  escenario: {restos: 6, crateres: 9, onde: 'NAVE'},
   entrada: [
     {voz: 'HQ', txt: 'Houbo unha explosión na fundición. Non responde ninguén.'},
     {voz: 'HQ', txt: 'Mandamos a unidade máis barata, por se hai algo perigoso.'},

@@ -178,6 +178,12 @@ document.addEventListener('keyup', e => {
 });
 
 function drawMinimap(g){
+  /* (v1.07) NUNHA OPERACIÓN DE CAMPAÑA NON. Ocupa a esquina inferior
+     dereita, que nunha planta de 60x34 é un anaco grande do mapa
+     xogable — e nunha misión sen bases nin sectores non hai nada que
+     consultar nel: o que precisas está diante. Tapaba cousas que
+     estaban a pasar e non se vían. */
+  if(g && g.senBases){ _mmRect = null; return; }
   if(!TERRAIN_CACHE) return;
   const MM_W = 150;
   const mmH = Math.max(40, Math.round(MM_W * H / W));
