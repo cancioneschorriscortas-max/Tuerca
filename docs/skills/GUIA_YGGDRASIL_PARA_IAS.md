@@ -324,7 +324,81 @@ fixeches é un sistema de progresión ou un menú.
 
 ---
 
-## 7. Deseñar o contido, non só a estrutura
+## 7. Os iconos: fai os teus
+
+A ferramenta trae dous sets rexistrados (`logic-*`, 19 iconos de lóxica;
+`norse-*`, 26 mitolóxicos) e funcionan escribindo un id. É a opción
+cómoda e foi a que collín primeiro. Resultado: **o chasis de serie dun
+xogo de robots industriais saía cun brote, e a montaxe final cunha
+coroa.** Iconografía de fantasía nunha empresa que fabrica inodoros
+institucionais.
+
+`node.icon` acepta calquera data-URI, así que debuxar os teus custa un
+xerador de 200 liñas: [`tools/iconas.js`](../../tools/iconas.js). Vinte e
+cinco iconos pesan **10 KB** en base64 — nada.
+
+![O set de TUERCA](iconas.png)
+
+**As cores saen do xogo, non da paleta que che guste.** Cada rama leva a
+cor da clase que representa, sacada de `CLS` en
+[`03-pvp-sync.js`](../../i/js/03-pvp-sync.js): GRUNT `#cfd8cf` no tronco,
+HEAVY `#9fae9f` en Carga, SNIPER `#b0c8e8` en Puntería, ENGINEER
+`#e8d8a0` en Oficio, o bronce do BOMBARDERO `#d8a86a` nos cruces, e o
+morado `#b48aff` que o xogo xa usa para o que non é traballo. Iso fai que
+o debuxo **e** o dato digan o mesmo sen que ninguén o explique.
+
+### O que aprendín debuxando (tres pasadas, non unha)
+
+Fixen a folla de contacto, mireina, e **once dos vinte e cinco non se
+lían**. Non «non me gustaban»: lían como outra cousa distinta.
+
+| O que quería | O que saíu | Por que |
+|---|---|---|
+| Mochila | Unha pila; despois **un candado** | Caixa con asa curva enriba é un candado, non hai volta |
+| Peso con anela | **Un peón de xadrez** | Círculo enriba dun trapecio, e fúndense |
+| Remache | Un reloxo de area; despois **unha hamburguesa** | Cabeza e cola simétricas; e as chapas rectas tapan o vástago |
+| Chapa remachada | **Un dado** | Catro puntos nas catro esquinas dun cadrado |
+| Erguer a un caído | **Un cabalete** | As dúas pernas do que está de pé máis o brazo estendido = trípode |
+| Sopre de soldar | **Unha xiringa** | Bico longo e fino |
+| Morteiro | **Un lapis** | Tubo en diagonal rematado en punta |
+
+As regras que saen de aí:
+
+1. **A silueta decide.** A 30 píxeles ninguén ve os detalles: só o
+   contorno. Se o contorno é o dun candado, é un candado.
+2. **Se o obxecto non se pode debuxar, debuxa o efecto.** «Mochila
+   lixeira» é o nome do equipo, pero o que fai é ir máis rápido. Un
+   resorte de suspensión di iso e non se confunde con nada.
+3. **Rompe as simetrías.** Case todo o que sae simétrico le como outra
+   cousa (reloxo de area, dado, peón). O remache só empezou a
+   entenderse cando as dúas chapas foron **desprazadas**.
+4. **Media figura conta mellor ca dúas enteiras.** `erguer` só funcionou
+   ao quitar a figura que estaba de pé: quedou o caído no chan coa man
+   arriba e **un só brazo** baixando desde fóra do cadro. As dúas mans
+   xúntanse nun círculo, e ese agarre é o debuxo.
+5. **Dous nodos non poden compartir debuxo.** `sensores` e `punteria`
+   eran ambas retículas. Dous iconos iguais para dúas cousas distintas é
+   peor ca non ter iconos.
+6. **Un icono pode rimar con outro a propósito.** `montaxe` é a mesma
+   tuerca da raíz, feita de seis anacos soltos: a unidade do modo libre
+   móntase coas pezas dos heroes da campaña e estaba aí desde o
+   principio. Iso dío un debuxo; unha etiqueta non.
+
+E unha trampa de renderizado que só se ve mirando: **o icono debúxase
+dentro do nodo, así que un `type` de radio pequeno dá un icono
+diminuto**. «De volta ao inventario» é `milestone` (o radio máis pequeno)
+e ademais lle puxera un `color` claro para que lese como final morto —
+entre as dúas cousas o trazo desapareceu e quedou un cadrado gris
+baleiro. Apagado non é invisible: `size` explícito e un gris **máis
+escuro**, que sobe o contraste en vez de comelo.
+
+**Fai unha folla de contacto.** `node tools/iconas.js --folla` saca as 25
+nunha reixa con etiquetas. Xulgar iconos de un en un dentro da árbore non
+funciona: os choques só se ven cando están xuntos.
+
+---
+
+## 8. Deseñar o contido, non só a estrutura
 
 O que fixo que esta árbore valla algo non foi Yggdrasil: foi enchela con
 cousas que xa existen no xogo.
@@ -358,8 +432,8 @@ aínda non a fixeches.
 **O que cumpre.** O schema é honesto e completo. Un documento de 25
 nodos, escrito dunha sentada contra o schema e a galería, validou á
 primeira. `ygg render` dá un SVG autocontido sen navegador. Os erros
-veñen localizados en tres linguas. Os iconos por id (`logic-*`,
-`norse-*`) evitan incrustar data-URIs e funcionan á primeira.
+veñen localizados en tres linguas. `node.icon` acepta data-URIs sen queixarse: un set propio de 25 iconos
+pesa 10 KB e entra sen tocar nada da ferramenta.
 
 **O que hai que arranxar.**
 

@@ -48,7 +48,7 @@
           "en": "Stock chassis"
         },
         "color": "#8a8a7a",
-        "icon": "logic-seedling"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2ZkOGNmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMzIgNiA1NiAxOXYyNkwzMiA1OCA4IDQ1VjE5eiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjExIi8+PHBhdGggZD0iTTggMjZoNk01NiAyNmgtNiIvPjwvZz48L3N2Zz4="
       },
       {
         "id": "g-carga",
@@ -57,7 +57,7 @@
           "en": "Load"
         },
         "color": "#9fae9f",
-        "icon": "logic-gate"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAgMThoNDR2MjBIMTB6Ii8+PHBhdGggZD0iTTggNDZoNDgiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjQ2IiByPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSI0NiIgcj0iNCIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDYiIHI9IjQiLz48L2c+PC9zdmc+"
       },
       {
         "id": "g-punteria",
@@ -66,7 +66,7 @@
           "en": "Marksmanship"
         },
         "color": "#b0c8e8",
-        "icon": "logic-compass"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjBjOGU4IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMCIvPjxwYXRoIGQ9Ik0zMiA0djEyTTMyIDQ4djEyTTQgMzJoMTJNNDggMzJoMTIiLz48cGF0aCBkPSJNMjYgMzJoMTJNMzIgMjZ2MTIiLz48L2c+PC9zdmc+"
       },
       {
         "id": "g-oficio",
@@ -75,7 +75,7 @@
           "en": "Trade"
         },
         "color": "#e8d8a0",
-        "icon": "logic-key"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkOGEwIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNDIgOGExMiAxMiAwIDEgMCA4IDIwbDggOC04IDgtOC04YTEyIDEyIDAgMCAxLTE0LTE0eiIvPjxwYXRoIGQ9Ik0yOCAzMCA4IDUwbDYgNiAyMC0yMCIvPjwvZz48L3N2Zz4="
       },
       {
         "id": "g-cruce",
@@ -84,7 +84,7 @@
           "en": "Crossings"
         },
         "color": "#c98a4a",
-        "icon": "logic-intersect"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhhODZhIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAyMmgxOHYxNEg2eiIvPjxwYXRoIGQ9Ik0yNCAyOWgxMiIvPjxwYXRoIGQ9Ik00MCA2aDE4djUySDQweiIvPjxwYXRoIGQ9Ik00OSA2bC02IDE0IDYgMTItNiAxNCA2IDEyIi8+PC9nPjwvc3ZnPg=="
       },
       {
         "id": "g-conciencia",
@@ -93,7 +93,7 @@
           "en": "The question"
         },
         "color": "#b48aff",
-        "icon": "logic-rune"
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAxOGg0OHYyOEg4eiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMzIiIHI9IjIuNSIvPjxwYXRoIGQ9Ik0yNiAyN2gyMk0yNiAzNGgyMk0yNiA0MWgxMiIvPjwvZz48L3N2Zz4="
       }
     ],
     "nodes": [
@@ -104,7 +104,7 @@
         "tags": [
           "tronco"
         ],
-        "icon": "logic-seedling",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2ZkOGNmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMzIgNiA1NiAxOXYyNkwzMiA1OCA4IDQ1VjE5eiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjExIi8+PHBhdGggZD0iTTggMjZoNk01NiAyNmgtNiIvPjwvZz48L3N2Zz4=",
         "shape": "hexagon",
         "label": {
           "gl": "Chasis de serie",
@@ -128,7 +128,7 @@
         "tags": [
           "tronco"
         ],
-        "icon": "logic-fork",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2ZkOGNmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAyMnYyME01NiAyMnYyMCIvPjxwYXRoIGQ9Ik04IDMyaDZsNS0xNCA2IDI4IDYtMjggNiAyOCA2LTI4IDUgMTRoNiIvPjwvZz48L3N2Zz4=",
         "maxTier": 3,
         "label": {
           "gl": "Mochila lixeira",
@@ -180,7 +180,7 @@
         "tags": [
           "tronco"
         ],
-        "icon": "logic-lock",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2ZkOGNmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgMTRoMzJsOCA4djI4SDEyeiIvPjxwYXRoIGQ9Ik00NCAxNHY4aDgiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIzIiByPSIyLjUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjMyIiByPSIyLjUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjQxIiByPSIyLjUiLz48L2c+PC9zdmc+",
         "maxTier": 3,
         "label": {
           "gl": "Blindaxe reforzada",
@@ -232,7 +232,7 @@
         "tags": [
           "tronco"
         ],
-        "icon": "logic-eye-closed",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2ZkOGNmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAyNmgzMHYxMkg4eiIvPjxwYXRoIGQ9Ik0zOCAyMGgxNHYyNEgzOHoiLz48Y2lyY2xlIGN4PSI0NSIgY3k9IjMyIiByPSI1Ii8+PHBhdGggZD0iTTE2IDM4djZNMjggMzh2NiIvPjwvZz48L3N2Zz4=",
         "maxTier": 2,
         "label": {
           "gl": "Mira telescópica",
@@ -278,7 +278,7 @@
         "tags": [
           "carga"
         ],
-        "icon": "logic-gate",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAgMThoNDR2MjBIMTB6Ii8+PHBhdGggZD0iTTggNDZoNDgiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjQ2IiByPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSI0NiIgcj0iNCIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDYiIHI9IjQiLz48L2c+PC9zdmc+",
         "shape": "square",
         "label": {
           "gl": "Doutrina de Carga",
@@ -318,7 +318,7 @@
         "tags": [
           "carga"
         ],
-        "icon": "logic-lock",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMzIgNnY1TTMyIDE0djVNMzIgMjJ2NCIvPjxwYXRoIGQ9Ik0xNCAyNmgzNnYyNEgxNHoiLz48cGF0aCBkPSJNMTQgMzhoMzYiLz48L2c+PC9zdmc+",
         "maxTier": 2,
         "label": {
           "gl": "Lastre",
@@ -364,7 +364,7 @@
         "tags": [
           "carga"
         ],
-        "icon": "logic-intersect",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAyMGgzMnYxMkg2eiIvPjxwYXRoIGQ9Ik0yNiAzMmgzMnYxMkgyNnoiLz48cGF0aCBkPSJNMzIgMTR2MzYiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSI1MCIgcj0iNCIvPjwvZz48L3N2Zz4=",
         "maxTier": 2,
         "label": {
           "gl": "Remache en frío",
@@ -410,7 +410,7 @@
         "tags": [
           "carga"
         ],
-        "icon": "logic-check",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTQgMTJoMzZ2MjBjMCAxMi0xMCAxOC0xOCAyMi04LTQtMTgtMTAtMTgtMjJ6Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIyNSIgcj0iNiIvPjxwYXRoIGQ9Ik0yMiA0M2ExMCAxMCAwIDAgMSAyMCAwIi8+PC9nPjwvc3ZnPg==",
         "shape": "square",
         "label": {
           "gl": "Corpo de escudo",
@@ -450,7 +450,7 @@
         "tags": [
           "carga"
         ],
-        "icon": "logic-crown",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZhZTlmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAxNmg1MnYzMkg2eiIvPjxwYXRoIGQ9Ik02IDMyaDUyTTIzIDE2djE2TTQxIDE2djE2TTE1IDMydjE2TTMyIDMydjE2TTQ5IDMydjE2Ii8+PC9nPjwvc3ZnPg==",
         "shape": "hexagon",
         "label": {
           "gl": "Muralla",
@@ -498,7 +498,7 @@
         "tags": [
           "punteria"
         ],
-        "icon": "logic-compass",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjBjOGU4IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMCIvPjxwYXRoIGQ9Ik0zMiA0djEyTTMyIDQ4djEyTTQgMzJoMTJNNDggMzJoMTIiLz48cGF0aCBkPSJNMjYgMzJoMTJNMzIgMjZ2MTIiLz48L2c+PC9zdmc+",
         "shape": "diamond",
         "label": {
           "gl": "Doutrina de Puntería",
@@ -538,7 +538,7 @@
         "tags": [
           "punteria"
         ],
-        "icon": "logic-sparkle",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjBjOGU4IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiA0MGM2IDAgNi0xNiAxMi0xNnM2IDE2IDEyIDE2IDYtMTYgMTItMTYiLz48cGF0aCBkPSJNNTIgMTZ2MzIiLz48cGF0aCBkPSJNNTggMjR2MTYiLz48L2c+PC9zdmc+",
         "maxTier": 2,
         "label": {
           "gl": "Respiración",
@@ -584,7 +584,7 @@
         "tags": [
           "punteria"
         ],
-        "icon": "logic-flame",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjBjOGU4IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiA1MkMxMiAxNCA1MiAxNCA1OCA1MiIvPjxwYXRoIGQ9Ik0zMiA1NFYzMiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTkiIHI9IjMuNSIvPjwvZz48L3N2Zz4=",
         "shape": "diamond",
         "label": {
           "gl": "Parábola",
@@ -624,7 +624,7 @@
         "tags": [
           "punteria"
         ],
-        "icon": "logic-star",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjBjOGU4IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCAzMmg3TTE1IDMyaDdNMjYgMzJoNiIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMzIiIHI9IjEyIi8+PHBhdGggZD0iTTQ2IDIwdjI0TTM0IDMyaDI0Ii8+PC9nPjwvc3ZnPg==",
         "shape": "hexagon",
         "label": {
           "gl": "Tiro longo",
@@ -672,7 +672,7 @@
         "tags": [
           "oficio"
         ],
-        "icon": "logic-key",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkOGEwIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNDIgOGExMiAxMiAwIDEgMCA4IDIwbDggOC04IDgtOC04YTEyIDEyIDAgMCAxLTE0LTE0eiIvPjxwYXRoIGQ9Ik0yOCAzMCA4IDUwbDYgNiAyMC0yMCIvPjwvZz48L3N2Zz4=",
         "shape": "octagon",
         "label": {
           "gl": "Doutrina de Oficio",
@@ -712,7 +712,7 @@
         "tags": [
           "oficio"
         ],
-        "icon": "logic-map-marker",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkOGEwIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMzIgNnYyMCIvPjxwYXRoIGQ9Ik0zMiAyNmExNCAxNCAwIDEgMCAxNCAxNCIvPjxwYXRoIGQ9Ik00NiA0MHYxMCIvPjwvZz48L3N2Zz4=",
         "maxTier": 2,
         "label": {
           "gl": "Gancho de remolque",
@@ -758,7 +758,7 @@
         "tags": [
           "oficio"
         ],
-        "icon": "logic-unlock",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkOGEwIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCA0OGwxOC0xOCA4IDgtMTggMTh6Ii8+PHBhdGggZD0iTTM0IDMwbDctNyIvPjxwYXRoIGQ9Ik00OCAxMHY5TTU4IDIwbC04IDNNNTYgMzJsLTgtNCIvPjwvZz48L3N2Zz4=",
         "shape": "octagon",
         "label": {
           "gl": "Soldadura en campo",
@@ -798,7 +798,7 @@
         "tags": [
           "oficio"
         ],
-        "icon": "logic-unlock",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkOGEwIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCA1NGg1NiIvPjxjaXJjbGUgY3g9IjE0IiBjeT0iNDYiIHI9IjYiLz48cGF0aCBkPSJNMjAgNDhoMTZsOCA2Ii8+PHBhdGggZD0iTTIxIDQxbDgtNiIvPjxwYXRoIGQ9Ik01NCA4TDQyIDIybC04IDgiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjMzIiByPSI0LjUiLz48L2c+PC9zdmc+",
         "shape": "hexagon",
         "label": {
           "gl": "Erguer aos que non responden",
@@ -846,7 +846,7 @@
         "tags": [
           "cruce"
         ],
-        "icon": "logic-intersect",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhhODZhIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAyMmgxOHYxNEg2eiIvPjxwYXRoIGQ9Ik0yNCAyOWgxMiIvPjxwYXRoIGQ9Ik00MCA2aDE4djUySDQweiIvPjxwYXRoIGQ9Ik00OSA2bC02IDE0IDYgMTItNiAxNCA2IDEyIi8+PC9nPjwvc3ZnPg==",
         "shape": "square",
         "label": {
           "gl": "Zapador",
@@ -890,7 +890,7 @@
         "tags": [
           "cruce"
         ],
-        "icon": "logic-compass",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhhODZhIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNCAzMnMxMC0xNCAyOC0xNCAyOCAxNCAyOCAxNC0xMCAxNC0yOCAxNFM0IDMyIDQgMzJ6Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iOCIvPjxwYXRoIGQ9Ik0zMiAyNHYxNk0yNCAzMmgxNiIvPjwvZz48L3N2Zz4=",
         "shape": "diamond",
         "label": {
           "gl": "Observador",
@@ -934,7 +934,7 @@
         "tags": [
           "cruce"
         ],
-        "icon": "logic-flame",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhhODZhIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTYgNDggNDAgMjIiLz48cGF0aCBkPSJNMzYgMTZsMTAgMTAiLz48cGF0aCBkPSJNMjggMzZsNiAxNk0yOCAzNmwtOCAxNiIvPjxwYXRoIGQ9Ik04IDU0aDI2Ii8+PHBhdGggZD0iTTUwIDhsMy41IDUtMy41IDUtMy41LTV6Ii8+PC9nPjwvc3ZnPg==",
         "shape": "square",
         "label": {
           "gl": "Morteiro",
@@ -978,7 +978,7 @@
         "tags": [
           "conciencia"
         ],
-        "icon": "logic-rune",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOCAxOGg0OHYyOEg4eiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMzIiIHI9IjIuNSIvPjxwYXRoIGQ9Ik0yNiAyN2gyMk0yNiAzNGgyMk0yNiA0MWgxMiIvPjwvZz48L3N2Zz4=",
         "shape": "hexagon",
         "color": "#b48aff",
         "label": {
@@ -1031,7 +1031,7 @@
         "tags": [
           "conciencia"
         ],
-        "icon": "logic-forbidden",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAgMTR2MzZNMTggMTR2MzZNMjQgMTR2MzZNMzIgMTR2MzZNMzggMTR2MzZNNDYgMTR2MzZNNTQgMTR2MzYiLz48L2c+PC9zdmc+",
         "shape": "hexagon",
         "color": "#6a6a6a",
         "label": {
@@ -1084,7 +1084,7 @@
         "tags": [
           "conciencia"
         ],
-        "icon": "logic-check",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSI2IiB5PSIyMiIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIwIiByeD0iMTAiLz48cmVjdCB4PSIyOCIgeT0iMjIiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMCIgcng9IjEwIi8+PC9nPjwvc3ZnPg==",
         "shape": "circle",
         "label": {
           "gl": "Vínculo",
@@ -1124,7 +1124,7 @@
         "tags": [
           "conciencia"
         ],
-        "icon": "logic-crown",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMzMgN2wyMSAxMSIvPjxwYXRoIGQ9Ik01NiAyM3YxOCIvPjxwYXRoIGQ9Ik01MiA0N0wzNCA1NyIvPjxwYXRoIGQ9Ik0zMCA1N0wxMSA0NiIvPjxwYXRoIGQ9Ik04IDQxVjIzIi8+PHBhdGggZD0iTTEyIDE4TDMwIDciLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSI5Ii8+PC9nPjwvc3ZnPg==",
         "shape": "hexagon",
         "color": "#e8c060",
         "size": 44,
@@ -1171,9 +1171,9 @@
         "tags": [
           "conciencia"
         ],
-        "icon": "logic-cross",
+        "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ4YWZmIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNiAyMGg1Mk02IDQ0aDUyIi8+PHBhdGggZD0iTTEwIDIwdjI4TTU0IDIwdjI4Ii8+PHBhdGggZD0iTTIyIDI0aDIwdjE2SDIyeiIvPjxwYXRoIGQ9Ik0yMiAzMmgyMCIvPjwvZz48L3N2Zz4=",
         "shape": "square",
-        "color": "#4a4a4a",
+        "color": "#3b3b36",
         "label": {
           "gl": "De volta ao inventario",
           "es": "De vuelta al inventario",
@@ -1203,7 +1203,8 @@
         "position": {
           "x": 340,
           "y": 1930
-        }
+        },
+        "size": 28
       }
     ],
     "edges": [
