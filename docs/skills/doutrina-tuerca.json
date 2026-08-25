@@ -1,0 +1,1477 @@
+{
+  "tree": {
+    "id": "doutrina-tuerca",
+    "schemaVersion": "1.0.0",
+    "version": "1.0.0",
+    "label": {
+      "gl": "Doutrina de campo — TUERCA",
+      "es": "Doctrina de campo — TUERCA",
+      "en": "Field Doctrine — TUERCA"
+    },
+    "description": {
+      "gl": "O que ÓPTIMA está disposta a montarlle a un chasis. Tres oficios, tres cruces entre eles, e unha pregunta ao final que non é técnica.",
+      "es": "Lo que ÓPTIMA está dispuesta a montarle a un chasis. Tres oficios, tres cruces entre ellos, y una pregunta al final que no es técnica.",
+      "en": "What OPTIMA is willing to bolt onto a chassis. Three trades, three crossings between them, and a question at the end that is not technical."
+    },
+    "author": "TUERCA",
+    "resources": [
+      {
+        "id": "chatarra",
+        "label": {
+          "gl": "Chatarra",
+          "es": "Chatarra",
+          "en": "Scrap"
+        },
+        "icon": "⚙",
+        "color": "#e8c060",
+        "initial": 1200,
+        "max": 1600
+      },
+      {
+        "id": "firmware",
+        "label": {
+          "gl": "Ciclos de firmware",
+          "es": "Ciclos de firmware",
+          "en": "Firmware cycles"
+        },
+        "icon": "◈",
+        "color": "#7fdc7f",
+        "initial": 6,
+        "max": 6
+      }
+    ],
+    "groups": [
+      {
+        "id": "g-tronco",
+        "label": {
+          "gl": "Chasis de serie",
+          "en": "Stock chassis"
+        },
+        "color": "#8a8a7a",
+        "icon": "logic-seedling"
+      },
+      {
+        "id": "g-carga",
+        "label": {
+          "gl": "Carga",
+          "en": "Load"
+        },
+        "color": "#9fae9f",
+        "icon": "logic-gate"
+      },
+      {
+        "id": "g-punteria",
+        "label": {
+          "gl": "Puntería",
+          "en": "Marksmanship"
+        },
+        "color": "#b0c8e8",
+        "icon": "logic-compass"
+      },
+      {
+        "id": "g-oficio",
+        "label": {
+          "gl": "Oficio",
+          "en": "Trade"
+        },
+        "color": "#e8d8a0",
+        "icon": "logic-key"
+      },
+      {
+        "id": "g-cruce",
+        "label": {
+          "gl": "Cruces",
+          "en": "Crossings"
+        },
+        "color": "#c98a4a",
+        "icon": "logic-intersect"
+      },
+      {
+        "id": "g-conciencia",
+        "label": {
+          "gl": "A pregunta",
+          "en": "The question"
+        },
+        "color": "#b48aff",
+        "icon": "logic-rune"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "chasis",
+        "type": "root",
+        "group": "g-tronco",
+        "tags": [
+          "tronco"
+        ],
+        "icon": "logic-seedling",
+        "shape": "hexagon",
+        "label": {
+          "gl": "Chasis de serie",
+          "es": "Chasis de serie",
+          "en": "Stock chassis"
+        },
+        "description": {
+          "gl": "Cen puntos de integridade, nove de dano, setenta e dous de alcance. O que sae da liña. Todo o demais é decisión de alguén.",
+          "es": "Cien puntos de integridad, nueve de daño, setenta y dos de alcance. Lo que sale de la línea. Todo lo demás es decisión de alguien.",
+          "en": "A hundred integrity, nine damage, seventy-two range. What comes off the line. Everything else is somebody's decision."
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "mobilidade",
+        "type": "small",
+        "group": "g-tronco",
+        "tags": [
+          "tronco"
+        ],
+        "icon": "logic-fork",
+        "maxTier": 3,
+        "label": {
+          "gl": "Mochila lixeira",
+          "es": "Mochila ligera",
+          "en": "Light pack"
+        },
+        "description": {
+          "gl": "+15% de velocidade por rango. O primeiro que se nota nun corredor estreito.",
+          "en": "+15% speed per rank. The first thing you feel in a narrow corridor."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "chasis"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 45
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 55
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 70
+            }
+          ]
+        ],
+        "position": {
+          "x": -700,
+          "y": 200
+        }
+      },
+      {
+        "id": "defensa",
+        "type": "small",
+        "group": "g-tronco",
+        "tags": [
+          "tronco"
+        ],
+        "icon": "logic-lock",
+        "maxTier": 3,
+        "label": {
+          "gl": "Blindaxe reforzada",
+          "es": "Blindaje reforzado",
+          "en": "Reinforced plating"
+        },
+        "description": {
+          "gl": "+20% de integridade por rango. Non che fai gañar; fai que volvas.",
+          "en": "+20% integrity per rank. It does not win fights; it gets you back."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "chasis"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 60
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 75
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 95
+            }
+          ]
+        ],
+        "position": {
+          "x": 0,
+          "y": 200
+        }
+      },
+      {
+        "id": "sensores",
+        "type": "small",
+        "group": "g-tronco",
+        "tags": [
+          "tronco"
+        ],
+        "icon": "logic-eye-closed",
+        "maxTier": 2,
+        "label": {
+          "gl": "Mira telescópica",
+          "es": "Mira telescópica",
+          "en": "Telescopic sight"
+        },
+        "description": {
+          "gl": "+20% de alcance por rango. Dentro dunha planta vale menos do que parece.",
+          "en": "+20% range per rank. Indoors it is worth less than it looks."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "chasis"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 50
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 65
+            }
+          ]
+        ],
+        "position": {
+          "x": 700,
+          "y": 200
+        }
+      },
+      {
+        "id": "carga",
+        "type": "notable",
+        "group": "g-carga",
+        "tags": [
+          "carga"
+        ],
+        "icon": "logic-gate",
+        "shape": "square",
+        "label": {
+          "gl": "Doutrina de Carga",
+          "es": "Doctrina de Carga",
+          "en": "Load doctrine"
+        },
+        "description": {
+          "gl": "Abre a liña HEAVY: douscentos de integridade a cambio de media velocidade.",
+          "en": "Opens the HEAVY line: two hundred integrity for half the speed."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "defensa"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 80
+            }
+          ]
+        ],
+        "position": {
+          "x": 0,
+          "y": 420
+        }
+      },
+      {
+        "id": "lastre",
+        "type": "small",
+        "group": "g-carga",
+        "tags": [
+          "carga"
+        ],
+        "icon": "logic-lock",
+        "maxTier": 2,
+        "label": {
+          "gl": "Lastre",
+          "es": "Lastre",
+          "en": "Ballast"
+        },
+        "description": {
+          "gl": "Non a tiran os impactos. Tampouco chega a tempo a ningún sitio.",
+          "en": "Hits no longer stagger it. It also never arrives anywhere on time."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "carga"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 40
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 55
+            }
+          ]
+        ],
+        "position": {
+          "x": -210,
+          "y": 650
+        }
+      },
+      {
+        "id": "remache",
+        "type": "small",
+        "group": "g-carga",
+        "tags": [
+          "carga"
+        ],
+        "icon": "logic-intersect",
+        "maxTier": 2,
+        "label": {
+          "gl": "Remache en frío",
+          "es": "Remache en frío",
+          "en": "Cold riveting"
+        },
+        "description": {
+          "gl": "Aperta o que xa está posto en vez de traer peza nova. Non fai máis forte a unidade: fai máis rápido o taller.",
+          "en": "Tightens what is already on instead of fetching a new part. It does not make the unit stronger: it makes the workshop faster."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "carga"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 35
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 50
+            }
+          ]
+        ],
+        "position": {
+          "x": 210,
+          "y": 650
+        }
+      },
+      {
+        "id": "escudo-corpo",
+        "type": "notable",
+        "group": "g-carga",
+        "tags": [
+          "carga"
+        ],
+        "icon": "logic-check",
+        "shape": "square",
+        "label": {
+          "gl": "Corpo de escudo",
+          "es": "Cuerpo de escudo",
+          "en": "Shield body"
+        },
+        "description": {
+          "gl": "Ponse diante. É toda a táctica e abonda.",
+          "en": "It steps in front. That is the whole tactic and it is enough."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "lastre"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 90
+            }
+          ]
+        ],
+        "position": {
+          "x": -210,
+          "y": 880
+        }
+      },
+      {
+        "id": "muralla",
+        "type": "keystone",
+        "group": "g-carga",
+        "tags": [
+          "carga"
+        ],
+        "icon": "logic-crown",
+        "shape": "hexagon",
+        "label": {
+          "gl": "Muralla",
+          "es": "Muralla",
+          "en": "Rampart"
+        },
+        "description": {
+          "gl": "O corredor péchase con ela dentro. Ninguén pasa mentres aguante.",
+          "en": "The corridor closes with it inside. Nobody gets through while it holds."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "escudo-corpo"
+            },
+            {
+              "type": "node_maxed",
+              "nodeId": "defensa"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 140
+            },
+            {
+              "resourceId": "firmware",
+              "amount": 1
+            }
+          ]
+        ],
+        "position": {
+          "x": 0,
+          "y": 1110
+        }
+      },
+      {
+        "id": "punteria",
+        "type": "notable",
+        "group": "g-punteria",
+        "tags": [
+          "punteria"
+        ],
+        "icon": "logic-compass",
+        "shape": "diamond",
+        "label": {
+          "gl": "Doutrina de Puntería",
+          "es": "Doctrina de Puntería",
+          "en": "Marksmanship doctrine"
+        },
+        "description": {
+          "gl": "Abre a liña SNIPER: corenta e dous de dano a cento noventa, e cento quince de espera.",
+          "en": "Opens the SNIPER line: forty-two damage at one-ninety, and a hundred fifteen of wait."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "sensores"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 80
+            }
+          ]
+        ],
+        "position": {
+          "x": 700,
+          "y": 420
+        }
+      },
+      {
+        "id": "respiracion",
+        "type": "small",
+        "group": "g-punteria",
+        "tags": [
+          "punteria"
+        ],
+        "icon": "logic-sparkle",
+        "maxTier": 2,
+        "label": {
+          "gl": "Respiración",
+          "es": "Respiración",
+          "en": "Breath control"
+        },
+        "description": {
+          "gl": "Acurta a espera entre disparos. Un robot non respira; o firmware finxe que si.",
+          "en": "Shortens the wait between shots. A robot does not breathe; the firmware pretends it does."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "punteria"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 45
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 60
+            }
+          ]
+        ],
+        "position": {
+          "x": 450,
+          "y": 650
+        }
+      },
+      {
+        "id": "parabola",
+        "type": "notable",
+        "group": "g-punteria",
+        "tags": [
+          "punteria"
+        ],
+        "icon": "logic-flame",
+        "shape": "diamond",
+        "label": {
+          "gl": "Parábola",
+          "es": "Parábola",
+          "en": "Parabola"
+        },
+        "description": {
+          "gl": "Abre a liña BOMBARDERO: tira por riba do tabique en vez de a través.",
+          "en": "Opens the BOMBARDERO line: throws over the partition instead of through it."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "punteria"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 95
+            }
+          ]
+        ],
+        "position": {
+          "x": 950,
+          "y": 650
+        }
+      },
+      {
+        "id": "tiro-longo",
+        "type": "keystone",
+        "group": "g-punteria",
+        "tags": [
+          "punteria"
+        ],
+        "icon": "logic-star",
+        "shape": "hexagon",
+        "label": {
+          "gl": "Tiro longo",
+          "es": "Tiro largo",
+          "en": "Long shot"
+        },
+        "description": {
+          "gl": "Resolve o corredor antes de entrar nel. O caro é a paciencia.",
+          "en": "Settles the corridor before entering it. Patience is the expensive part."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_maxed",
+              "nodeId": "respiracion"
+            },
+            {
+              "type": "node_maxed",
+              "nodeId": "sensores"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 140
+            },
+            {
+              "resourceId": "firmware",
+              "amount": 1
+            }
+          ]
+        ],
+        "position": {
+          "x": 700,
+          "y": 880
+        }
+      },
+      {
+        "id": "oficio",
+        "type": "notable",
+        "group": "g-oficio",
+        "tags": [
+          "oficio"
+        ],
+        "icon": "logic-key",
+        "shape": "octagon",
+        "label": {
+          "gl": "Doutrina de Oficio",
+          "es": "Doctrina de Oficio",
+          "en": "Trade doctrine"
+        },
+        "description": {
+          "gl": "Abre a liña ENGINEER: sesenta e dous de integridade, tres de dano, e as mans.",
+          "en": "Opens the ENGINEER line: sixty-two integrity, three damage, and the hands."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "mobilidade"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 70
+            }
+          ]
+        ],
+        "position": {
+          "x": -700,
+          "y": 420
+        }
+      },
+      {
+        "id": "gancho",
+        "type": "small",
+        "group": "g-oficio",
+        "tags": [
+          "oficio"
+        ],
+        "icon": "logic-map-marker",
+        "maxTier": 2,
+        "label": {
+          "gl": "Gancho de remolque",
+          "es": "Gancho de remolque",
+          "en": "Tow hook"
+        },
+        "description": {
+          "gl": "Recolle a máis distancia. Chatarra e, se cadra, alguén.",
+          "en": "Picks up from farther away. Scrap, and maybe somebody."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "oficio"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 40
+            }
+          ],
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 55
+            }
+          ]
+        ],
+        "position": {
+          "x": -950,
+          "y": 650
+        }
+      },
+      {
+        "id": "soldadura",
+        "type": "notable",
+        "group": "g-oficio",
+        "tags": [
+          "oficio"
+        ],
+        "icon": "logic-unlock",
+        "shape": "octagon",
+        "label": {
+          "gl": "Soldadura en campo",
+          "es": "Soldadura en campo",
+          "en": "Field welding"
+        },
+        "description": {
+          "gl": "Levanta un muro onde non o había. Catro segundos ao descuberto: ese é o prezo real.",
+          "en": "Raises a wall where there was none. Four seconds in the open: that is the real price."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "oficio"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 85
+            }
+          ]
+        ],
+        "position": {
+          "x": -450,
+          "y": 650
+        }
+      },
+      {
+        "id": "erguer",
+        "type": "keystone",
+        "group": "g-oficio",
+        "tags": [
+          "oficio"
+        ],
+        "icon": "logic-unlock",
+        "shape": "hexagon",
+        "label": {
+          "gl": "Erguer aos que non responden",
+          "es": "Levantar a los que no responden",
+          "en": "Raising those who do not answer"
+        },
+        "description": {
+          "gl": "Achégate e non te movas. Non hai máis técnica ca esa, e é a que abriu a campaña.",
+          "en": "Get close and hold still. There is no more technique than that, and it is the one that opened the campaign."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "soldadura"
+            },
+            {
+              "type": "node_maxed",
+              "nodeId": "gancho"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 120
+            },
+            {
+              "resourceId": "firmware",
+              "amount": 1
+            }
+          ]
+        ],
+        "position": {
+          "x": -700,
+          "y": 880
+        }
+      },
+      {
+        "id": "zapador",
+        "type": "notable",
+        "group": "g-cruce",
+        "tags": [
+          "cruce"
+        ],
+        "icon": "logic-intersect",
+        "shape": "square",
+        "label": {
+          "gl": "Zapador",
+          "es": "Zapador",
+          "en": "Sapper"
+        },
+        "description": {
+          "gl": "Carga + Oficio. Rompe o tabique a mazo en vez de darlle a volta á planta.",
+          "en": "Load + Trade. Breaks the partition by hand instead of walking around the floorplan."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "remache"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "soldadura"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 110
+            }
+          ]
+        ],
+        "position": {
+          "x": -260,
+          "y": 1450
+        }
+      },
+      {
+        "id": "observador",
+        "type": "notable",
+        "group": "g-cruce",
+        "tags": [
+          "cruce"
+        ],
+        "icon": "logic-compass",
+        "shape": "diamond",
+        "label": {
+          "gl": "Observador",
+          "es": "Observador",
+          "en": "Spotter"
+        },
+        "description": {
+          "gl": "Puntería + Oficio. Marca o que está inerte antes de que alguén lle dispare por erro.",
+          "en": "Marksmanship + Trade. Marks what is inert before somebody shoots it by mistake."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "respiracion"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "gancho"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 100
+            }
+          ]
+        ],
+        "position": {
+          "x": -880,
+          "y": 1330
+        }
+      },
+      {
+        "id": "morteiro",
+        "type": "notable",
+        "group": "g-cruce",
+        "tags": [
+          "cruce"
+        ],
+        "icon": "logic-flame",
+        "shape": "square",
+        "label": {
+          "gl": "Morteiro",
+          "es": "Mortero",
+          "en": "Mortar"
+        },
+        "description": {
+          "gl": "Carga + Puntería. Non se move, non falla, e non hai quen a saque de alí.",
+          "en": "Load + Marksmanship. It does not move, it does not miss, and nothing shifts it."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_maxed",
+              "nodeId": "lastre"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "parabola"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 115
+            }
+          ]
+        ],
+        "position": {
+          "x": 560,
+          "y": 1330
+        }
+      },
+      {
+        "id": "alias",
+        "type": "keystone",
+        "group": "g-conciencia",
+        "tags": [
+          "conciencia"
+        ],
+        "icon": "logic-rune",
+        "shape": "hexagon",
+        "color": "#b48aff",
+        "label": {
+          "gl": "Poñerlle un nome",
+          "es": "Ponerle un nombre",
+          "en": "Give it a name"
+        },
+        "description": {
+          "gl": "O alias é o que fai que o firmware faga clic. Desde aquí sabe que existe, e ÓPTIMA sabe que o sabe.",
+          "es": "El alias es lo que hace que el firmware haga clic. Desde aquí sabe que existe, y ÓPTIMA sabe que lo sabe.",
+          "en": "The alias is what makes the firmware click. From here it knows it exists, and OPTIMA knows that it knows."
+        },
+        "prerequisites": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "muralla"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "tiro-longo"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "erguer"
+            }
+          ]
+        },
+        "exclusions": [
+          "serie"
+        ],
+        "costPerTier": [
+          [
+            {
+              "resourceId": "firmware",
+              "amount": 2
+            }
+          ]
+        ],
+        "position": {
+          "x": -300,
+          "y": 1700
+        }
+      },
+      {
+        "id": "serie",
+        "type": "keystone",
+        "group": "g-conciencia",
+        "tags": [
+          "conciencia"
+        ],
+        "icon": "logic-forbidden",
+        "shape": "hexagon",
+        "color": "#6a6a6a",
+        "label": {
+          "gl": "Deixala en serie",
+          "es": "Dejarla en serie",
+          "en": "Leave it a serial number"
+        },
+        "description": {
+          "gl": "Máis barata, máis rápida de repoñer e non che vai doer. É a opción que recomenda o manual.",
+          "es": "Más barata, más rápida de reponer y no te va a doler. Es la opción que recomienda el manual.",
+          "en": "Cheaper, faster to replace, and it will not hurt you. It is the option the manual recommends."
+        },
+        "prerequisites": {
+          "type": "any",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "muralla"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "tiro-longo"
+            },
+            {
+              "type": "node_unlocked",
+              "nodeId": "erguer"
+            }
+          ]
+        },
+        "exclusions": [
+          "alias"
+        ],
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 30
+            }
+          ]
+        ],
+        "position": {
+          "x": 340,
+          "y": 1700
+        }
+      },
+      {
+        "id": "vinculo",
+        "type": "notable",
+        "group": "g-conciencia",
+        "tags": [
+          "conciencia"
+        ],
+        "icon": "logic-check",
+        "shape": "circle",
+        "label": {
+          "gl": "Vínculo",
+          "es": "Vínculo",
+          "en": "Bond"
+        },
+        "description": {
+          "gl": "Catro operacións xuntos, ou dous rescates. +10% de dano mentres o outro estea a menos de cento vinte.",
+          "en": "Four operations together, or two rescues. +10% damage while the other is within one-twenty."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "alias"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "firmware",
+              "amount": 1
+            }
+          ]
+        ],
+        "position": {
+          "x": -300,
+          "y": 1930
+        }
+      },
+      {
+        "id": "montaxe",
+        "type": "mastery",
+        "group": "g-conciencia",
+        "tags": [
+          "conciencia"
+        ],
+        "icon": "logic-crown",
+        "shape": "hexagon",
+        "color": "#e8c060",
+        "size": 44,
+        "label": {
+          "gl": "A montaxe final",
+          "es": "El montaje final",
+          "en": "The final assembly"
+        },
+        "description": {
+          "gl": "Ao rematar a campaña desmóntanse por lembrar. Coas súas pezas móntase a unidade que xa xogas no modo libre. Estaba aí desde o principio.",
+          "es": "Al terminar la campaña se les desmonta por recordar. Con sus piezas se monta la unidad que ya juegas en modo libre. Estaba ahí desde el principio.",
+          "en": "At the end of the campaign they are dismantled for remembering. Their parts build the unit you already play in free mode. It was there all along."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "vinculo"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "firmware",
+              "amount": 1
+            },
+            {
+              "resourceId": "chatarra",
+              "amount": 60
+            }
+          ]
+        ],
+        "position": {
+          "x": -80,
+          "y": 2180
+        }
+      },
+      {
+        "id": "inventario",
+        "type": "milestone",
+        "group": "g-conciencia",
+        "tags": [
+          "conciencia"
+        ],
+        "icon": "logic-cross",
+        "shape": "square",
+        "color": "#4a4a4a",
+        "label": {
+          "gl": "De volta ao inventario",
+          "es": "De vuelta al inventario",
+          "en": "Back to inventory"
+        },
+        "description": {
+          "gl": "Cumpriu, non lembrou nada e volve á estantería. É un final, e é o que quere a empresa.",
+          "en": "It served, remembered nothing, and goes back on the shelf. It is an ending, and it is the one the company wants."
+        },
+        "prerequisites": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "node_unlocked",
+              "nodeId": "serie"
+            }
+          ]
+        },
+        "costPerTier": [
+          [
+            {
+              "resourceId": "chatarra",
+              "amount": 10
+            }
+          ]
+        ],
+        "position": {
+          "x": 340,
+          "y": 1930
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-chasis-mob",
+        "source": "chasis",
+        "target": "mobilidade",
+        "type": "dependency"
+      },
+      {
+        "id": "e-chasis-def",
+        "source": "chasis",
+        "target": "defensa",
+        "type": "dependency"
+      },
+      {
+        "id": "e-chasis-sen",
+        "source": "chasis",
+        "target": "sensores",
+        "type": "dependency"
+      },
+      {
+        "id": "e-def-carga",
+        "source": "defensa",
+        "target": "carga",
+        "type": "dependency"
+      },
+      {
+        "id": "e-carga-lastre",
+        "source": "carga",
+        "target": "lastre",
+        "type": "dependency"
+      },
+      {
+        "id": "e-lastre-escudo",
+        "source": "lastre",
+        "target": "escudo-corpo",
+        "type": "dependency"
+      },
+      {
+        "id": "e-escudo-muralla",
+        "source": "escudo-corpo",
+        "target": "muralla",
+        "type": "dependency"
+      },
+      {
+        "id": "e-def-muralla",
+        "source": "defensa",
+        "target": "muralla",
+        "type": "soft_dependency"
+      },
+      {
+        "id": "e-sen-punt",
+        "source": "sensores",
+        "target": "punteria",
+        "type": "dependency"
+      },
+      {
+        "id": "e-punt-resp",
+        "source": "punteria",
+        "target": "respiracion",
+        "type": "dependency"
+      },
+      {
+        "id": "e-punt-para",
+        "source": "punteria",
+        "target": "parabola",
+        "type": "dependency"
+      },
+      {
+        "id": "e-resp-tiro",
+        "source": "respiracion",
+        "target": "tiro-longo",
+        "type": "dependency"
+      },
+      {
+        "id": "e-sen-tiro",
+        "source": "sensores",
+        "target": "tiro-longo",
+        "type": "soft_dependency"
+      },
+      {
+        "id": "e-mob-oficio",
+        "source": "mobilidade",
+        "target": "oficio",
+        "type": "dependency"
+      },
+      {
+        "id": "e-oficio-gancho",
+        "source": "oficio",
+        "target": "gancho",
+        "type": "dependency"
+      },
+      {
+        "id": "e-oficio-sold",
+        "source": "oficio",
+        "target": "soldadura",
+        "type": "dependency"
+      },
+      {
+        "id": "e-sold-erguer",
+        "source": "soldadura",
+        "target": "erguer",
+        "type": "dependency"
+      },
+      {
+        "id": "e-gancho-erguer",
+        "source": "gancho",
+        "target": "erguer",
+        "type": "dependency"
+      },
+      {
+        "id": "e-remache-zapador",
+        "source": "remache",
+        "target": "zapador",
+        "type": "dependency"
+      },
+      {
+        "id": "e-sold-zapador",
+        "source": "soldadura",
+        "target": "zapador",
+        "type": "dependency"
+      },
+      {
+        "id": "e-resp-observador",
+        "source": "respiracion",
+        "target": "observador",
+        "type": "dependency"
+      },
+      {
+        "id": "e-gancho-observador",
+        "source": "gancho",
+        "target": "observador",
+        "type": "dependency"
+      },
+      {
+        "id": "e-lastre-morteiro",
+        "source": "lastre",
+        "target": "morteiro",
+        "type": "dependency"
+      },
+      {
+        "id": "e-para-morteiro",
+        "source": "parabola",
+        "target": "morteiro",
+        "type": "dependency"
+      },
+      {
+        "id": "e-muralla-alias",
+        "source": "muralla",
+        "target": "alias",
+        "type": "dependency"
+      },
+      {
+        "id": "e-tiro-alias",
+        "source": "tiro-longo",
+        "target": "alias",
+        "type": "dependency"
+      },
+      {
+        "id": "e-erguer-alias",
+        "source": "erguer",
+        "target": "alias",
+        "type": "dependency"
+      },
+      {
+        "id": "e-muralla-serie",
+        "source": "muralla",
+        "target": "serie",
+        "type": "dependency"
+      },
+      {
+        "id": "e-tiro-serie",
+        "source": "tiro-longo",
+        "target": "serie",
+        "type": "dependency"
+      },
+      {
+        "id": "e-erguer-serie",
+        "source": "erguer",
+        "target": "serie",
+        "type": "dependency"
+      },
+      {
+        "id": "e-alias-serie",
+        "source": "alias",
+        "target": "serie",
+        "type": "exclusion"
+      },
+      {
+        "id": "e-alias-vinculo",
+        "source": "alias",
+        "target": "vinculo",
+        "type": "dependency"
+      },
+      {
+        "id": "e-vinculo-montaxe",
+        "source": "vinculo",
+        "target": "montaxe",
+        "type": "dependency"
+      },
+      {
+        "id": "e-zapador-montaxe",
+        "source": "zapador",
+        "target": "montaxe",
+        "type": "soft_dependency"
+      },
+      {
+        "id": "e-serie-inventario",
+        "source": "serie",
+        "target": "inventario",
+        "type": "dependency"
+      },
+      {
+        "id": "e-carga-remache",
+        "source": "carga",
+        "target": "remache",
+        "type": "dependency"
+      }
+    ],
+    "layout": {
+      "type": "custom"
+    }
+  },
+  "editor": {
+    "formatVersion": "1.0.0",
+    "theme": {
+      "preset": "tuerca-fosforo",
+      "textColor": "#d8d0b8",
+      "nodeFills": {
+        "locked": "#151512",
+        "unlockable": "#3a3520",
+        "inProgress": "#6a5a28",
+        "unlocked": "#e8c060",
+        "maxed": "#7fdc7f"
+      },
+      "regions": [
+        {
+          "id": "r-carga",
+          "label": "Carga",
+          "tag": "carga",
+          "color": "#9fae9f"
+        },
+        {
+          "id": "r-punteria",
+          "label": "Puntería",
+          "tag": "punteria",
+          "color": "#b0c8e8"
+        },
+        {
+          "id": "r-oficio",
+          "label": "Oficio",
+          "tag": "oficio",
+          "color": "#e8d8a0"
+        },
+        {
+          "id": "r-conciencia",
+          "label": "A pregunta",
+          "tag": "conciencia",
+          "color": "#b48aff"
+        }
+      ]
+    },
+    "coordinateBounds": {
+      "minX": -1180,
+      "minY": -150,
+      "maxX": 1180,
+      "maxY": 2340
+    }
+  }
+}
