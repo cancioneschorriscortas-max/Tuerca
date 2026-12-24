@@ -171,6 +171,7 @@ function opOcosDe(g, onde, cantos){
       if(t !== T.ROAD && t !== T.RUBBLE && t !== T.BRIDGE) continue;
       const px = x*TILE_SIZE + 8, py = y*TILE_SIZE + 8;
       if(lugar && Math.hypot(px - lugar.x, py - lugar.y) > lugar.r) continue;
+      if(typeof hiOcupado === 'function' && hiOcupado(px, py)) continue;
       libres.push({x: px, y: py});
     }
   }

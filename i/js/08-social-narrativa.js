@@ -509,7 +509,7 @@ function resolveEjection(u, sx, sy, structLabel, g){
     u.x = sx + (rnd()*40 - 20);
     u.y = sy + 26;
     if(u.team === PT){
-      radio(TXT(structLabel==='jeep' ? 'r.saiuJeepExpl' : 'r.saiuTorretaExpl', {n: u.name}), '#ffd24a');
+      radio(TXT(structLabel==='tanque' ? 'r.saiuTanqueExpl' : structLabel==='jeep' ? 'r.saiuJeepExpl' : 'r.saiuTorretaExpl', {n: u.name}), '#ffd24a');
     }
     return true;
   }
@@ -522,7 +522,7 @@ function resolveEjection(u, sx, sy, structLabel, g){
   if(u.team !== PT) dropScrap(g, sx, sy, CHATARRA_VALUES[u.cls] || 5);
   if(u.team === PT){
     const place = (typeof placeAt === 'function') ? placeAt(sx, sy) : 'campo';
-    radio(TXT(structLabel==='jeep' ? 'r.nonSaiuJeepExpl' : 'r.nonSaiuTorretaExpl', {n: u.name}), '#ff5340');
+    radio(TXT(structLabel==='tanque' ? 'r.nonSaiuTanqueExpl' : structLabel==='jeep' ? 'r.nonSaiuJeepExpl' : 'r.nonSaiuTorretaExpl', {n: u.name}), '#ff5340');
     if(typeof sfx === 'function') sfx('signal_lost');
     if(typeof logEvent === 'function') logEvent(u, {type:'CAYO_EN', place});
     g.remains.push({ x:sx + 20, y:sy + 20, unit:u, timer:90*60, secured:false, place });

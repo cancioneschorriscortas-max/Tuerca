@@ -132,8 +132,8 @@ function camClamp(){
   cam.y = Math.max(0, Math.min(cam.y, H - cv.height / camZoom));
 }
 function camJumpTo(x, y){
-  cam.x = x - cv.width/2;
-  cam.y = y - cv.height/2;
+  cam.x = x - cv.width/camZoom/2;
+  cam.y = y - cv.height/camZoom/2;
   camClamp();
 }
 let _camKeys = new Set();
@@ -184,15 +184,22 @@ function drawMinimap(g){
      consultar nel: o que precisas está diante. Tapaba cousas que
      estaban a pasar e non se vían. */
   if(g && g.senBases){ _mmRect = null; return; }
+  if(lectSobra()){ _mmRect = null; return; }
   if(!TERRAIN_CACHE) return;
   const MM_W = 150;
   const mmH = Math.max(40, Math.round(MM_W * H / W));
   const mx = cv.width - MM_W - 8, my = cv.height - mmH - 8;
   ctx.save();
   ctx.globalAlpha = 0.88;
-  ctx.drawImage(TERRAIN_CACHE, mx, my, MM_W, mmH);
+  const plano = lectPlano();
+  if(plano){ ctx.globalAlpha = 1; ctx.fillStyle = TINTA; ctx.fillRect(mx-3, my-3, MM_W+6, mmH+6); }
+  ctx.imageSmoothingEnabled = !!plano || ctx.imageSmoothingEnabled;
+  ctx.drawImage(plano || TERRAIN_CACHE, mx, my, MM_W, mmH);
   ctx.globalAlpha = 1;
   const sx = MM_W / W, sy = mmH / H;
+  /* en tinta todo o que se marca leva contorno: sobre o plano ten que saltar á vista */
+  if(plano){ ctx.fillStyle = TINTA; for(const h of g.hq) ctx.fillRect(mx + h.x*sx - 1.3, my + h.y*sy - 1.3, Math.max(4, h.w*sx) + 2.6, Math.max(4, h.h*sy) + 2.6);
+    for(const s of g.sectors || []){ ctx.fillStyle = TINTA; ctx.beginPath(); ctx.arc(mx + s.x*sx, my + s.y*sy, s.r*sx + 1, 0, 7); ctx.fill(); ctx.fillStyle = s.owner === 0 || s.owner === 1 ? LECT.cor[s.owner] : '#a39c8c'; ctx.beginPath(); ctx.arc(mx + s.x*sx, my + s.y*sy, s.r*sx - .2, 0, 7); ctx.fill(); } }
   /* HQs */
   for(let i=0; i<g.hq.length; i++){
     const h = g.hq[i];
@@ -211,6 +218,7 @@ function drawMinimap(g){
     if(u.dead || u.inside) continue;
     if(u.team === ET && !foeVisible(u, g)) continue;   /* (v0.20) néboa */
     ctx.fillStyle = u.team===0 ? '#8ac0ff' : (u.team===2 ? '#d8d8d8' : '#ff8a70');
+    if(plano){ const c = ctx.fillStyle; ctx.fillStyle = TINTA; ctx.beginPath(); ctx.arc(mx + u.x*sx, my + u.y*sy, 2.7, 0, 7); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(mx + u.x*sx, my + u.y*sy, 1.8, 0, 7); ctx.fill(); continue; }
     ctx.fillRect(mx + u.x*sx - 1, my + u.y*sy - 1, 2, 2);
   }
   /* (v0.54) PINGS de combate: cada explosión brilla e esvaece no minimapa —
@@ -226,7 +234,7 @@ function drawMinimap(g){
   }
   /* Rectángulo do viewport */
   ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1;
-  ctx.strokeRect(mx + cam.x*sx, my + cam.y*sy, cv.width*sx, cv.height*sy);
+  ctx.strokeRect(mx + cam.x*sx, my + cam.y*sy, cv.width/camZoom*sx, cv.height/camZoom*sy);
   /* Marco */
   ctx.strokeStyle = '#8a6200';
   ctx.strokeRect(mx - 1, my - 1, MM_W + 2, mmH + 2);

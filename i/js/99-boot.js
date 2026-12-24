@@ -105,6 +105,8 @@ catch(e){ console.error('[boot estado]', e); }
     if(typeof escollaClaseAberta === 'function') escollaClaseAberta();
     else if(typeof showMontaxe === 'function') showMontaxe();
   });
+  /* A portada vai primeiro. Devolve false no arnés e con ?hangar=1, e entón arráncase coma sempre. */
+  if(typeof aaaPortada === 'function' && aaaPortada(() => { typeof interludioArranque === 'function' ? interludioArranque(aoHangar) : aoHangar(); })) return;
   if(typeof interludioArranque === 'function') interludioArranque(aoHangar);
   else aoHangar();
 })();

@@ -70,14 +70,14 @@ function spr3dAlto(cls){
   if(typeof BANCO3D === 'undefined' || !BANCO3D.banco) return 22;
   const a = BANCO3D.banco[cls];
   const v = a && (a['0'] || a[Object.keys(a)[0]]);
-  return v ? v.ch : 22;
+  return (v ? v.ch : 22) * PROBA.robot;
 }
 
 function spr3dAncho(cls){
   if(typeof BANCO3D === 'undefined' || !BANCO3D.banco) return 20;
   const a = BANCO3D.banco[cls];
   const v = a && (a['0'] || a[Object.keys(a)[0]]);
-  return v ? v.cw : 20;
+  return (v ? v.cw : 20) * PROBA.robot;
 }
 
 function spr3dDebuxar(ctx, cls, equipo, x, y, estado, dir, fase){
@@ -93,6 +93,17 @@ function spr3dDebuxar(ctx, cls, equipo, x, y, estado, dir, fase){
      que non pasan polo escalador de imaxes. Restáurase despois para non
      cambiarlle o comportamento a ninguén máis. */
   const _suav = ctx.imageSmoothingEnabled;
+  if(a.fr){ /* atlas recortado en tinta: [sx,sy,w,h,ox,oy], coa orixe onde pisa */
+    const f=a.fr[a.mapa[i]], k=a.k/PROBA.robot; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    hdSombraU(ctx,a.im,f,k,x,y+4,.40); ctx.drawImage(a.im,f[0],f[1],f[2],f[3],x+f[4]/k,y+4+f[5]/k,f[2]/k,f[3]/k);
+    ctx.imageSmoothingEnabled=_suav; if(typeof hdTapar==='function') hdTapar(ctx,x,y+8,a.cw); return true;
+  }
+  if(a.k){ /* PROBA: fonte densa. O tamaño lóxico non cambia; só hai máis píxeles dentro. */
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if(typeof hdSombra==='function') hdSombra(ctx,a.im,(i%a.col)*a.cw*a.k,Math.floor(i/a.col)*a.ch*a.k,a.cw*a.k,a.ch*a.k,x,y+7,a.cw,a.ch-a.pe,.40);
+    ctx.drawImage(a.im, (i%a.col)*a.cw*a.k, Math.floor(i/a.col)*a.ch*a.k, a.cw*a.k, a.ch*a.k, x - a.cw/2, y + 8 - a.ch + a.pe, a.cw, a.ch);
+    ctx.imageSmoothingEnabled = _suav; if(typeof hdTapar==='function') hdTapar(ctx,x,y+8,a.cw); return true;
+  }
   ctx.imageSmoothingEnabled = false;
   /* Os pés apóianse en y+8, que é onde os tiña o robot procedural: así
      cambiar de sprite non move as unidades respecto do terreo nin das

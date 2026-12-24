@@ -181,12 +181,25 @@ window.addEventListener('load', function(){
           /* Cada fotograma: o xogo recalcula o zoom pola súa conta e
              pisa calquera valor posto unha soa vez. */
           camZoom = ${Number(op('zoom', '1.8'))};
-          cam.x = mx - cv.width/(2*camZoom);
+          if(window._CX){ mx=_CX; my=_CY; } cam.x = mx - cv.width/(2*camZoom);
           cam.y = my - cv.height/(2*camZoom);
         }
         requestAnimationFrame(fixar);
       })();` : ''}
+      ${ten('cena') ? `
+      (function(){ window._hdSincrono=true; for(const w of HD.fios||[]) w.terminate(); HD.fios=null; /* no tempo virtual os fíos non rematan */
+        var b = game.units.filter(function(u){ return !u.dead && u.team === 0; })[0];
+        var cx = b ? b.x : W/2, cy = b ? b.y : H/2; 
+        ${op('cx',null)?`cx=${op('cx')};cy=${op('cy')};`:''} cx = Math.max(200, Math.min(W-200, cx)); cy = Math.max(130, Math.min(H-130, cy));
+        setInterval(function(){ var e=document.getElementById('_ms')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'_ms'})); e.style.cssText='position:fixed;left:8px;top:8px;color:#888;font:13px monospace;z-index:99'; e.textContent='anaco '+Math.round(HD.ms||0)+' ms · '+Object.keys(HD.anacos||{}).length+' anacos · mundo '+W+'x'+H; },300); window._CX = cx; window._CY = cy; game.units = []; game.clima = CLIMAS[0];
+        [[0,-95,-20,0],[0,-40,20,1],[0,20,-30,2],[0,-70,50,7],[1,85,-45,6],[1,110,25,7],[0,45,45,3]].forEach(function(c){
+          var q = (typeof saírDoMacizo==='function') ? saírDoMacizo(cx+c[1], cy+c[2]) : {x:cx+c[1],y:cy+c[2]}; var u = mkUnit(c[0], (window._ci=(window._ci||0)+1, ['GRUNT','HEAVY','ENGINEER','SNIPER','GRUNT','HEAVY','BOMBARDERO'][(window._ci-1)%7]), q.x, q.y, null); u.tx=u.x; u.ty=u.y; u.name=u.name||''; game.units.push(u);
+          u._dir3d=c[3];
+        });
+        ${ten('denso') ? "cv.width=1920; cv.height=1080;" : ''}
+      })();` : ''}
       requestAnimationFrame(loop);
+      ${op('js','')}
       ${ten('efectos') ? `
       /* Dispara os efectos de lectura preto da cámara para poder velos:
          caducan en menos dun segundo, así que hai que ir renovándoos. */
@@ -394,9 +407,9 @@ window.addEventListener('load', function(){
    A sonda vai ao lado do orixinal para que as rutas relativas (ui/,
    voces/) sigan resolvendo igual. */
 const usarDist = ten('dist');
-const orixe = usarDist ? path.join(I, 'dist', 'tuerca.html') : path.join(I, 'index.html');
+const orixe = usarDist ? path.join(I, 'dist', 'tuerca.html') : path.join(I, op('paxina','index.html'));
 if(!fs.existsSync(orixe)) throw new Error('non existe ' + orixe + (usarDist ? ' — corre antes build.py' : ''));
-const sonda = path.join(path.dirname(orixe), '_captura_tmp.html');
+const sonda = path.join(path.dirname(orixe), '_captura_tmp_'+process.pid+'.html');
 let html = fs.readFileSync(orixe, 'utf8');
 
 /* (v1.02) A PARTIDA HAI QUE PLANTALA ANTES DOS SCRIPTS DO XOGO.
@@ -437,7 +450,7 @@ try { fs.unlinkSync(saida); } catch (_) {}
 
 try {
   execFileSync(navegador, [
-    '--headless=new', '--disable-gpu', '--no-sandbox',
+    '--headless=new', '--mute-audio', '--no-sandbox',
     '--hide-scrollbars', '--user-data-dir=' + perfil,
     '--screenshot=' + saida,
     '--window-size=' + ancho + ',' + alto,

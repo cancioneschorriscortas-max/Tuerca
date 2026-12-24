@@ -412,7 +412,7 @@ function mkUnit(team, cls, x, y, persisted){
   const eqHp  = (equipment.includes('blindaxe') ? 1.2 : 1) * (1 + skillBonus(actv,'BLINDADO')) * (hab && hab.chasisHeavy ? 1.12 : 1) * sold;
   const eqRng = (equipment.includes('mira') ? 1.2 : 1) * (1 + skillBonus(actv,'OJO')) * (hab && hab.cazapilotos ? 1.15 : 1) * sold;
   const skDmg = (1 + skillBonus(actv,'VERDUGO')) * sold * servo;
-  return {
+  return habAplicar({
     team, cls, name, id, ops,
     persisted: !!persisted,
     equipment,
@@ -471,7 +471,7 @@ function mkUnit(team, cls, x, y, persisted){
     /* (Solo enemigos) tracking de daño causado a aliados — para entrar en lista de recurrentes */
     damageToAllies: 0,
     killedAllyNames: [],
-  };
+  }, persisted);
 }
 
 /* ---------- Producción ---------- */
@@ -788,13 +788,13 @@ function orderMove(u, tx, ty){
 
      rutaInterior devolve [] cando se ve o destino en liña recta, que é
      o caso máis frecuente e non custa nada. */
-  if((window._bioma || 'VERDE') === 'INTERIOR' && typeof rutaInterior === 'function'){
+  if(((window._bioma || 'VERDE') === 'INTERIOR' || obFora()) && typeof rutaInterior === 'function'){
     /* Gárdase o destino REAL: os waypoints consómense e sen isto, se a
        unidade queda atrancada a media ruta, non hai a onde volver
        pedirlle camiño. */
     u._destino = {x: tx, y: ty};
     u._atranco = 0;
-    const r = rutaInterior(u.x, u.y, tx, ty);
+    const r = rutaInterior(u.x, u.y, tx, ty, undefined, u);
     if(r && r.length){
       u.waypoints = r;
       u.tx = r[0].x; u.ty = r[0].y;
@@ -922,6 +922,8 @@ function chooseTarget(u, g){
        Tampouco é branco quen xa saíu do edificio. */
     if(v.inerte || v.extraido) continue;
     if(v.inside) continue;  /* (v0.8) protexido pola torreta — non é foe directo */
+    if(v._sumido > g.t) continue;   /* habilidade Desaparecer */
+    if(v._muro > g.t && dist(u, v) < 150) return v;   /* habilidade Muro: mírao a el */
     if(!_fogOK(v)) continue;   /* (v0.20) invisible = non existe para o xogador */
     const d = dist(u, v);
     if(d < defaultD){ defaultD = d; defaultFoe = v; }
@@ -951,7 +953,7 @@ function chooseTarget(u, g){
   const candidates = [];
   for(const v of g.units){
     if(v.dead || v.team !== 0) continue;
-    if(v.inside) continue;
+    if(v.inside || v._sumido > g.t) continue;
     const d = dist(u, v);
     if(d < AGGRO_RANGE) candidates.push({v, d});
   }
@@ -1003,8 +1005,62 @@ function chooseTarget(u, g){
   return defaultFoe;
 }
 
+/* Todo o que pasa cando `u` tomba a `foe`. Un só sitio: tiros e habilidades. */
+function abater(u, foe, g){
+  foe.dead=true; u.kills++; g.kills[u.team]++;
+  /* (v0.96) Sáltase en pezas. Vai para OS DOUS bandos: é
+     información de combate, non premio. */
+  if(typeof efxDesmontar === 'function') efxDesmontar(foe, u.cls);
+  /* (v0.83) O SNIPER mata lonxe, moitas veces fóra de cámara: sen
+     marca, o xogador non se entera de que o seu francotirador está
+     a facer o seu traballo. Só nos nosos abates — os do inimigo xa
+     se notan abondo. */
+  if(u.team === PT && u.cls === 'SNIPER' && typeof efxSniper === 'function'){
+    efxSniper(foe.x, foe.y);
+  }
+  if(u.team===PT){
+    radioSay('killed_enemy', u, {targetName: foe.name});
+    logEvent(u, {type:'MATO_EN', place: placeAt(u.x, u.y), target: foe.name});
+    /* (v0.79) chío por vozRobot; o cargador vello non existía */
+  }
+  if(foe.team===PT){
+    /* Si el matador es enemigo, registrar el nombre del caído */
+    if(u.team===ET){
+      u.killedAllyNames = u.killedAllyNames || [];
+      u.killedAllyNames.push(foe.name);
+    }
+    const place = placeAt(foe.x, foe.y);
+    radioSay('fallen', foe, {place}, '#ff5340');
+    sfx('signal_lost');
+    /* Crear restos */
+    logEvent(foe, {type:'CAYO_EN', place});
+    foe.deathCause = u.cls;  /* (v0.12) memoria: quen o matou */
+    g.remains.push({
+      x: foe.x, y: foe.y,
+      unit: foe,
+      timer: 90*60,
+      secured: false,
+      place,
+    });
+    /* (v0.11.2) Aliados próximos reaccionan á morte */
+    triggerNearDeathReactions(foe, g);
+  }
+  /* (v0.12) Inimigo morto → chatarra no chan */
+  if(foe.team !== PT){
+    dropScrap(g, foe.x, foe.y, CHATARRA_VALUES[foe.cls] || 5);
+    /* (v0.14) BOTÍN: o seu equipo cae como chatarra especial dourada */
+    if(foe.equipment && foe.equipment.length){
+      for(const eq of foe.equipment){
+        g.scrap.push({x:foe.x+10, y:foe.y-8, amount:0, loot:eq, timer:90*60, collected:false});
+      }
+    }
+  }
+  if(typeof habAbate === 'function') habAbate(u, foe, g);
+}
+
 /* ---------- Movimiento, combate, captura ---------- */
 function tickUnits(g){
+  habTick(g);
   for(const u of g.units){
     if(u.dead) continue;
     /* (v1.04) UNIDADE INERTE ou XA EXTRAÍDA: non se move, non dispara e
@@ -1019,6 +1075,7 @@ function tickUnits(g){
       if(u.act) u.act.veh++;
       continue;
     }
+    if(u._atord > 0) continue;   /* atordado: nin anda nin dispara */
     /* Objetivo de combate: usa IA reactiva si el rojo tiene radar */
     let foe = chooseTarget(u, g);
     let fd = foe ? dist(u, foe) : 1e9;
@@ -1069,14 +1126,14 @@ function tickUnits(g){
           if(dead.team !== PT) dropScrap(g, host.x, host.y, CHATARRA_VALUES[dead.cls] || 5);
         };
         if(stype === 'veh'){
-          const dv = u.dmg * BOMB_VS_VEH;
+          const dv = habDano(u, null, u.dmg, g) * BOMB_VS_VEH;
           if(st.occupant && !st.occupant.dead){
             const sp = st.tipo === 'TANQUE' ? 0.85 : 0.70;
             st.hp -= dv * sp; st.occupant.hp -= dv * (1 - sp);
             if(st.occupant.hp <= 0) killPilot(st, u.cls);
           } else st.hp -= dv;
         } else if(stype === 'tur'){
-          const dt = u.dmg * BOMB_VS_STRUCT;
+          const dt = habDano(u, null, u.dmg, g) * BOMB_VS_STRUCT;
           if(st.occupant && !st.occupant.dead){
             st.hp -= dt * 0.7; st.occupant.hp -= dt * 0.3;
             if(st.occupant.hp <= 0) killPilot(st, u.cls);
@@ -1086,7 +1143,7 @@ function tickUnits(g){
           if(hqIdx3 >= 0 && hqEscudado(g, hqIdx3)){
             avisoEscudo(g, hqIdx3, u.team);
           } else {
-            st.hp -= u.dmg * BOMB_VS_STRUCT;
+            st.hp -= habDano(u, null, u.dmg, g) * BOMB_VS_STRUCT;
             st.lastDamageT = g.t;
           }
         }
@@ -1097,8 +1154,9 @@ function tickUnits(g){
     }
     if(foe && fd<=u.rng && u.cool<=0){
       u.cool = u.fireCool || 46; if(u.act) u.act.shots++; u._revealT = g.t; if(u.team===PT||rnd()<0.5) sfxT('shot_'+u.cls.toLowerCase(), 75);
-      const _dmgCob = enCobertura(foe, u, g) ? u.dmg * 0.75 : u.dmg;
+      const _dmgCob = habRecibe(foe, habDano(u, foe, enCobertura(foe, u, g) ? u.dmg * 0.75 : u.dmg, g), g);
       foe.hp -= _dmgCob;
+      habTrasTiro(u, foe, _dmgCob, g);
       foe._golpeT = g.t;   /* (v0.64) marca para a pose de IMPACTO */
       if(foe.act) foe.act.dmgTaken += _dmgCob;
       /* (v0.14) BOMBARDERO: metralla en área — dana (nunca mata) aos inimigos preto do impacto */
@@ -1123,55 +1181,8 @@ function tickUnits(g){
       }
       /* Marcar que estoy en combate (para DEFENDIO) */
       if(u.team===PT){ u.defendLastFireT = g.t; }
-      if(foe.hp<=0 && !foe.dead && !cheatDeath(foe, g)){
-        foe.dead=true; u.kills++; g.kills[u.team]++;
-        /* (v0.96) Sáltase en pezas. Vai para OS DOUS bandos: é
-           información de combate, non premio. */
-        if(typeof efxDesmontar === 'function') efxDesmontar(foe, u.cls);
-        /* (v0.83) O SNIPER mata lonxe, moitas veces fóra de cámara: sen
-           marca, o xogador non se entera de que o seu francotirador está
-           a facer o seu traballo. Só nos nosos abates — os do inimigo xa
-           se notan abondo. */
-        if(u.team === PT && u.cls === 'SNIPER' && typeof efxSniper === 'function'){
-          efxSniper(foe.x, foe.y);
-        }
-        if(u.team===PT){
-          radioSay('killed_enemy', u, {targetName: foe.name});
-          logEvent(u, {type:'MATO_EN', place: placeAt(u.x, u.y), target: foe.name});
-          /* (v0.79) chío por vozRobot; o cargador vello non existía */
-        }
-        if(foe.team===PT){
-          /* Si el matador es enemigo, registrar el nombre del caído */
-          if(u.team===ET){
-            u.killedAllyNames = u.killedAllyNames || [];
-            u.killedAllyNames.push(foe.name);
-          }
-          const place = placeAt(foe.x, foe.y);
-          radioSay('fallen', foe, {place}, '#ff5340');
-          sfx('signal_lost');
-          /* Crear restos */
-          logEvent(foe, {type:'CAYO_EN', place});
-          foe.deathCause = u.cls;  /* (v0.12) memoria: quen o matou */
-          g.remains.push({
-            x: foe.x, y: foe.y,
-            unit: foe,
-            timer: 90*60,
-            secured: false,
-            place,
-          });
-          /* (v0.11.2) Aliados próximos reaccionan á morte */
-          triggerNearDeathReactions(foe, g);
-        }
-        /* (v0.12) Inimigo morto → chatarra no chan */
-        if(foe.team !== PT){
-          dropScrap(g, foe.x, foe.y, CHATARRA_VALUES[foe.cls] || 5);
-          /* (v0.14) BOTÍN: o seu equipo cae como chatarra especial dourada */
-          if(foe.equipment && foe.equipment.length){
-            for(const eq of foe.equipment){
-              g.scrap.push({x:foe.x+10, y:foe.y-8, amount:0, loot:eq, timer:90*60, collected:false});
-            }
-          }
-        }
+      if(foe.hp<=0 && !foe.dead && !cheatDeath(foe, g) && !habSalva(foe, g)){
+        abater(u, foe, g);
       }
       if(foe.team===PT && !foe.dead && foe.hp<foe.max*0.34 && !foe.warned){
         foe.warned=true;
@@ -1189,7 +1200,7 @@ function tickUnits(g){
       }
     } else if(!foe || fd>u.rng){
       if(dHq<=u.rng+20 && u.cool<=0){
-        u.cool = u.fireCool || 46; if(u.act) u.act.shots++; u._revealT = g.t; if(u.team===PT||rnd()<0.5) sfxT('shot_'+u.cls.toLowerCase(), 75); if(hqEscudado(g, u.team===PT?1:0)){ avisoEscudo(g, u.team===PT?1:0, u.team); } else { hqFoe.hp-=u.dmg * (u.habilidades && u.habilidades.antimuro ? 2 : 1); }
+        u.cool = u.fireCool || 46; if(u.act) u.act.shots++; u._revealT = g.t; if(u.team===PT||rnd()<0.5) sfxT('shot_'+u.cls.toLowerCase(), 75); if(hqEscudado(g, u.team===PT?1:0)){ avisoEscudo(g, u.team===PT?1:0, u.team); } else { hqFoe.hp-=habDano(u, null, u.dmg, g) * (u.habilidades && u.habilidades.antimuro ? 2 : 1); }
         /* (v0.11) Tracking de ameaza: marcar que o HQ foi atacado neste frame */
         hqFoe.lastDamageT = g.t;
         g.tracers.push({x1:u.x,y1:u.y,x2:hqFoe.x+hqFoe.w/2,y2:hqFoe.y+hqFoe.h/2,t:6,team:u.team});
@@ -1206,7 +1217,7 @@ function tickUnits(g){
           if(tu.occupant && !tu.occupant.dead){
             /* (v0.14) SNIPER mata pilotos a través da cúpula: 30/70. Resto 70/30 */
             const spT = u.cls==='SNIPER' ? 0.30 : (u.habilidades && u.habilidades.cazapilotos ? 0.50 : 0.70);
-            const dmgT = u.dmg * (u.cls==='BOMBARDERO' ? BOMB_VS_STRUCT : (u.habilidades && u.habilidades.antimuro ? 2 : 1));
+            const dmgT = habDano(u, null, u.dmg, g) * (u.cls==='BOMBARDERO' ? BOMB_VS_STRUCT : (u.habilidades && u.habilidades.antimuro ? 2 : 1));
             tu.hp -= dmgT * spT;
             tu.occupant.hp -= dmgT * (1 - spT);
             /* Aviso piloto en perigo */
@@ -1240,7 +1251,7 @@ function tickUnits(g){
             }
           } else {
             /* Baleira: todo o dano vai á estructura */
-            tu.hp -= u.dmg;
+            tu.hp -= habDano(u, null, u.dmg, g);
           }
           g.tracers.push({x1:u.x,y1:u.y,x2:tu.x,y2:tu.y,t:6,team:u.team});
           break;  /* só ataca unha torreta por frame */
@@ -1262,7 +1273,7 @@ function tickUnits(g){
                SNIPER→jeep 30/70 · SNIPER→tanque 25/75 (especialista en desocupar) */
             let sp = u.cls==='SNIPER' ? 0.30 : (u.habilidades && u.habilidades.cazapilotos ? 0.50 : 0.70);
             if(veh.tipo==='TANQUE') sp = u.cls==='SNIPER' ? 0.25 : (u.habilidades && u.habilidades.cazapilotos ? 0.55 : 0.85);
-            const dmgV = u.dmg * (u.cls==='BOMBARDERO' ? BOMB_VS_VEH : (u.habilidades && u.habilidades.antimuro ? 2 : 1));
+            const dmgV = habDano(u, null, u.dmg, g) * (u.cls==='BOMBARDERO' ? BOMB_VS_VEH : (u.habilidades && u.habilidades.antimuro ? 2 : 1));
             veh.hp -= dmgV * sp;
             veh.occupant.hp -= dmgV * (1 - sp);
             if(!veh.occupant.warned && veh.occupant.hp < veh.occupant.max*0.34 && veh.occupant.team===PT){
@@ -1280,7 +1291,7 @@ function tickUnits(g){
               if(dead.team !== PT) dropScrap(g, veh.x, veh.y, CHATARRA_VALUES[dead.cls] || 5);
               if(dead.team===PT){
                 const place = (typeof placeAt==='function')?placeAt(veh.x, veh.y):'campo';
-                if(typeof radio==='function') radio(TXT('r.caeuJeep', {n:dead.name}), '#ff5340');
+                if(typeof radio==='function') radio(TXT(VEHTXT(veh, 'r.caeuJeep'), {n:dead.name}), '#ff5340');
                 if(typeof sfx==='function') sfx('signal_lost');
                 g.remains.push({
                   x: veh.x + 22, y: veh.y + 22,
@@ -1295,7 +1306,7 @@ function tickUnits(g){
             }
           } else {
             /* Baleiro: todo o dano vai á estructura */
-            veh.hp -= u.dmg * (u.cls==='BOMBARDERO' ? BOMB_VS_VEH : 1);
+            veh.hp -= habDano(u, null, u.dmg, g) * (u.cls==='BOMBARDERO' ? BOMB_VS_VEH : 1);
           }
           g.tracers.push({x1:u.x,y1:u.y,x2:veh.x,y2:veh.y,t:6,team:u.team});
           break;
@@ -1465,7 +1476,7 @@ function tickUnits(g){
             veh.hp = Math.min(veh.max, veh.hp + structRate);
             u.repairs += structRate;
             if(!veh._repairMsgShown && u.team === PT){
-              radio(TXT('r.reparandoJeep', {n:u.name, id:veh.id}), '#7fdc7f');
+              radio(TXT(VEHTXT(veh, 'r.reparandoJeep'), {n:u.name, id:veh.id}), '#7fdc7f');
               veh._repairMsgShown = true;
             }
             if(veh.hp >= veh.max) veh._repairMsgShown = false;
@@ -1524,7 +1535,7 @@ function tickUnits(g){
     /* Si tiene waypoint y ha llegado a él, pasar al siguiente */
     if(u.waypoints && u.waypoints.length>0){
       const w = u.waypoints[0];
-      if(Math.hypot(u.x-w.x, u.y-w.y) < 14){
+      if(Math.hypot(u.x-w.x, u.y-w.y) < (obFora() && u.waypoints.length > 1 ? 5 : 14)){
         u.waypoints.shift();
         if(u.waypoints.length>0){ u.tx=u.waypoints[0].x; u.ty=u.waypoints[0].y; }
         /* (v1.02) O punto dáse por bo a 14 px, e ese metro e pico chega
@@ -1534,8 +1545,8 @@ function tickUnits(g){
            unha vez por tramo, non por fotograma— e se non está limpo,
            recalcúlase desde onde está de verdade. */
         if(u.waypoints.length > 0 && typeof vistaLibre === 'function'
-           && (window._bioma || 'VERDE') === 'INTERIOR'
-           && !vistaLibre(u.x, u.y, u.tx, u.ty) && u._destino){
+           && ((window._bioma || 'VERDE') === 'INTERIOR' || obFora())
+           && !obTramoLimpo(u, u.tx, u.ty) && u._destino){
           const d3 = u._destino;
           u._destino = null;
           orderMove(u, d3.x, d3.y);
@@ -1560,7 +1571,9 @@ function tickUnits(g){
          o que fai que un interior sen navegación non se poida xogar.
          Non é un camiño óptimo —non pretende selo—, pero segue a parede
          ata a porta, que é o que fai unha persoa nun corredor. */
-      if(typeof macizoEn === 'function' && macizoEn(nx, ny)){
+      /* Quen apareza DENTRO dunha máquina ten que poder saír: a ruta xa o
+         leva á cela libre máis próxima, e sen isto quedaba preso para sempre. */
+      if(typeof macizoEn === 'function' && macizoEn(nx, ny) && !macizoEn(u.x, u.y)){
         const _x0 = u.x, _y0 = u.y;
         if(!macizoEn(nx, u.y)) u.x = nx;
         else if(!macizoEn(u.x, ny)) u.y = ny;
@@ -1603,8 +1616,19 @@ function tickUnits(g){
           const perpX = -dy/d, perpY = dx/d;
           const tryX = u.x + perpX * 0.5;
           const tryY = u.y + perpY * 0.5;
-          if(!inWater(tryX, tryY)){
+          if(!inWater(tryX, tryY) && !macizoEn(tryX, tryY)){
             u.x = tryX; u.y = tryY;
+          }
+          /* Pegada á beira: tras medio segundo pide camiño outra vez desde
+             onde está, igual ca contra un muro. */
+          if(obFora()){
+            u._beira = (u._beira || 0) + 1;
+            if(u._beira > 24 && u._destino){
+              u._beira = 0;
+              const d4 = u._destino;
+              u._destino = null;
+              orderMove(u, d4.x, d4.y);
+            }
           }
           continue;
         }

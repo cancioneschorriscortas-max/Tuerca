@@ -146,6 +146,7 @@ function pvpSerRec(r){
     activity: {dist:act.dist||0, shots:act.shots||0, kills:act.kills||0,
                dmgTaken:act.dmgTaken||0, caps:act.caps||0, veh:act.veh||0},
     habilidades: Object.keys(hab).length ? hab : null,
+    chasis: habChasis(r), arbore: {[habChasis(r)]: habElixidas(r)}, totalRepairs: Math.round(r.totalRepairs || 0), xpMais: r.xpMais || 0,
     sinergia: r.sinergia || null,
     renacido: r.renacido ? {opsLeft: r.renacido.opsLeft||0} : null,
     piezasClases: Array.isArray(r.piezasClases) ? r.piezasClases.filter(x=>typeof x==='string').slice(0,8) : null,
@@ -161,6 +162,7 @@ function pvpSerU(u){
     medalsN:u.medalsN||0, reensamblado:u.reensamblado?1:0, ops:u.ops||0,
     k:(u.pastKills||0)+(u.kills||0),   /* (v0.56) muescas de kills no guest */
     cf:Math.round(u.confianza ?? 50),   /* (v0.57) confianza */
+    nv:u.nivel||1, hb:u.activa?[u.activa.k, Math.ceil((u.recarga||0)/6)]:null, fx:habBits(u),   /* nivel, habilidade activa coa súa recarga, e efectos que se ven */
     a:u.act ? [u.act.dist|0, u.act.shots|0, u.act.kills|0, u.act.dmgTaken|0, u.act.caps|0, u.act.veh|0] : null};   /* (v0.58) contribución */
 }
 function pvpSerFinU(u){
@@ -297,6 +299,9 @@ function pvpHostFrame(g){
         } else {
           pvpRadioET(g, TXT('r.torretaInvalida'), '#ff8');
         }
+      } else if(o.tipo === 'hab' && o.id){
+        const u = g.units.find(x => x.team === ET && !x.dead && x.id === o.id);
+        if(u) habUsar(u, g);
       } else if(o.tipo === 'movJeep' && o.tid){
         const v = (g.vehicles||[]).find(x => x.id === o.tid && x.team === ET && x.occupant && !x.destroyed);
         if(v){
@@ -377,6 +382,7 @@ function pvpAplicarSnap(g){
       act: Array.isArray(u.a) ? {dist:u.a[0], shots:u.a[1], kills:u.a[2], dmgTaken:u.a[3], caps:u.a[4], veh:u.a[5]} : {dist:0,shots:0,kills:0,dmgTaken:0,caps:0,veh:0},   /* (v0.58) */
       x: (p0 && !u.dead) ? p0.x : u.x, y: (p0 && !u.dead) ? p0.y : u.y, _sx: u.x, _sy: u.y};
   });
+  for(const u of g.units) habDoSnap(u, g.t);
   /* (v0.56) efectos de combate do host: o dedup de partículas (_fxDedup por
      posición) xa evita refachos duplicados cando o mesmo boom chega en varios snaps */
   g.booms = (s.booms || []).map(b => ({x:b.x, y:b.y, t:b.t, big:!!b.big}));

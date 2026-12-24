@@ -482,10 +482,8 @@ function unitPanelHTML(u, ctx={}){
       <div class="ph-bar"><div style="width:${Math.max(0,Math.min(100,u.confianza)).toFixed(0)}%; background:${ecol};"></div></div>
       <span style="font-size:10px; color:${ecol};">${est} · ${Math.round(u.confianza)}/100</span></div>`;
   }
-  if(typeof skillTagsHTML === 'function' && persistedRec){
-    const st = skillTagsHTML(persistedRec);
-    if(st) html += `<div class="ph-section"><b>${TXT('ui.atributos')}</b>${st}</div>`;
-  }
+  /* nivel, o que lle falta para o seguinte e o que aprendeu (04b-habilidades.js) */
+  if(typeof habPanelHTML === 'function') html += habPanelHTML(u, persistedRec);
   /* (v0.58.1) VÍNCULO de camaradas: con quen e en que estado */
   const _vs = (u.vinculos && u.vinculos.length ? u.vinculos : (persistedRec && persistedRec.vinculos) || []);
   if(_vs.length){
@@ -521,24 +519,6 @@ function unitPanelHTML(u, ctx={}){
     if(bits.length){
       html += `<div class="ph-section"><b>${TXT('ui.contribucion')}</b><span style="font-size:10px; color:#9fd0ff;">${bits.join(' · ')}</span></div>`;
     }
-  }
-  /* (v0.58) PROGRESO cara á seguinte skill: carreira + esta op, co limiar seguinte */
-  if(typeof SKILLS !== 'undefined' && typeof skillLevel === 'function'){
-    /* (v0.58) tamén para unidades novas sen ficha persistida: van cara á primeira skill */
-    const actv = (persistedRec && persistedRec.activity) || {};
-    let prog = '';
-    for(const id of Object.keys(SKILLS)){
-      const sk = SKILLS[id];
-      const total = (actv[sk.track] || 0) + ((u.act && u.act[sk.track]) || 0) + (sk.track === 'kills' ? (u.kills||0) : 0);
-      const lv = skillLevel(actv, id);
-      if(lv >= sk.th.length) continue;         /* xa ao máximo */
-      const next = sk.th[lv];
-      if(total < next * 0.25) continue;        /* só as que van encamiñadas */
-      const pct = Math.min(100, total / next * 100);
-      prog += `<div style="margin:2px 0;"><span style="font-size:10px; color:#9fd0ff;">◆ ${skillLabel(id)} ${'I'.repeat(lv+1).replace(/I{3}/,'III')}</span>
-        <div class="ph-bar" style="height:3px;"><div style="width:${pct.toFixed(0)}%; background:#5a80a8;"></div></div></div>`;
-    }
-    if(prog) html += `<div class="ph-section"><b>${TXT('ui.progreso')}</b>${prog}</div>`;
   }
   html += `<div class="ph-section"><b>${TXT('ui.posicion')}</b><span class="ph-place">${placeLabel(place)}</span></div>`;
   if(lastEv){
@@ -675,7 +655,7 @@ function updateSidePanel(g){
     const moving = Math.hypot(vSel.tx - vSel.x, vSel.ty - vSel.y) > 4;
     const extra = `
       <div style="margin-top:10px; padding:8px; border-top:1px solid #444; background:#1a1a1a;">
-        <div style="font-size:10px; color:#7fb0e8; margin-bottom:4px;">${TXT('ui.noJeep', {id: vSel.id, m: moving?TXT('ui.enMarcha'):TXT('ui.parado')})}</div>
+        <div style="font-size:10px; color:#7fb0e8; margin-bottom:4px;">${TXT(VEHTXT(vSel, 'ui.noJeep'), {id: vSel.id, m: moving?TXT('ui.enMarcha'):TXT('ui.parado')})}</div>
         <div style="font-size:11px; color:#aaa; margin-bottom:4px;">${TXT('ui.estrutura')}: <b style="color:${hpPct>50?'#7fdc7f':(hpPct>25?'#ffd24a':'#ff5340')};">${vSel.hp}/${vSel.max} (${hpPct}%)</b></div>
         <div style="font-size:10px; color:#888; margin-bottom:6px;">${TXT('ui.clicConducir')}</div>
         <button onclick="ejectFromTurret()" style="
@@ -683,7 +663,7 @@ function updateSidePanel(g){
           background:#27406e; color:#cfe0ff; border:1px solid #4f8aff;
           font-family:'Courier New',monospace; font-size:11px;
           cursor:pointer; letter-spacing:1px;">
-          ${TXT('ui.baixarJeep')}
+          ${TXT(VEHTXT(vSel, 'ui.baixarJeep'))}
         </button>
       </div>`;
     panel._lastHTML = null; panel.innerHTML = unitPanelHTML(vSel.occupant) + extra;
@@ -693,7 +673,7 @@ function updateSidePanel(g){
   /* (v0.59.1) só substituír o DOM se o HTML cambiou: os canvases dos retratos
      persisten (o parpadeo segue vía paintPortrait) e os clics xa non compiten
      co repintado */
-  const _setPanel = (h) => { if(panel._lastHTML !== h){ panel._lastHTML = h; panel._lastHTML = null; panel.innerHTML = h; } };
+  const _setPanel = (h) => { if(panel._lastHTML !== h){ panel.innerHTML = h; panel._lastHTML = h; } };
   const sel = g.units.filter(u=>u.sel && !u.dead && u.team===PT && !u.inside);
   if(sel.length === 1){
     /* (v0.57.1) blindado: se a ficha peta no navegador real, o erro sae no
@@ -751,7 +731,7 @@ function simStep(g){
       }
     }catch(e){ console.error('[pvp guest]', e); }   /* (v0.34.1) nada mata o loop */
   } else if(!g.over){
-    tickProd(g); tickAI(g); tickUnits(g); tickTurrets(g); tickVehicles(g); tickSectors(g); tickRadar(g); tickBaseAlarm(g); tickEnd(g);
+    tickProd(g); tickAI(g); tickUnits(g); separarUnidades(g); tickTurrets(g); tickVehicles(g); tickSectors(g); tickRadar(g); tickBaseAlarm(g); tickEnd(g);
     if(g.modo === 'pvp' && window._pvp && window._pvp.rol === 'host'){
       try{ pvpHostFrame(g); }catch(e){ console.error('[pvp host]', e); }
     }
@@ -821,6 +801,9 @@ function loop(now){
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.restore();
   }
+  /* EN TINTA, os distintivos, as barras e os nomes van DESPOIS da luz: de noite ou
+     cunha explosión ao lado son xusto o que máis falta fai ver. */
+  ctx.save(); ctx.scale(camZoom, camZoom); ctx.translate(-Math.round(cam.x + _shx), -Math.round(cam.y + _shy)); hdSoltar(); ctx.restore();
   /* (v0.39) PvP: os comandantes teñen nome — nas esquinas do mapa */
   if(g.modo === 'pvp' && window._pvpNomes){
     ctx.save();
@@ -853,8 +836,8 @@ function loop(now){
       ctx.fillRect((cv.width - tw) / 2 + 8, 22, pw, 2);
     }
   }
-  /* (v0.55) reloxo do mundo: a partida vive de 09:00 a ~19:00 */
-  {
+  /* (v0.55) reloxo do mundo: a partida vive de 09:00 a ~19:00 (na campaña non: aí manda a cartela do obxectivo) */
+  if(g.modo !== 'campana'){
     const _wh = mundoHora(g);
     const _hh = _wh | 0, _mm = ((_wh % 1) * 60) | 0;
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
@@ -1043,14 +1026,14 @@ cv.addEventListener('mouseup', e=>{
         orderMove(u, vehicleHit.x, vehicleHit.y);
         if(window._pvp && window._pvp.rol === 'guest') window._pvp.net.push(`salas/${window._pvp.sala}/orden`, {tipo:'entrar', id:u.id, kind:'jeep', tid:vehicleHit.id, ts:Date.now()}).catch(()=>{});
         if(typeof sfx==='function') sfx('order_confirm');
-        radio(TXT('r.irJeep', {n:u.name}), '#7fb0ff');
+        radio(TXT(VEHTXT(vehicleHit, 'r.irJeep'), {n:u.name}), '#7fb0ff');
       } else if(vehicleHit.team===PT && vehicleHit.occupant){
         /* Jeep amigo ocupado: seleccionalo */
         g.units.forEach(u=>u.sel=false);
         g.turrets.forEach(t=>t.sel=false);
         g.vehicles.forEach(v=>v.sel=false);
         vehicleHit.sel = true;
-        radio(TXT('r.jeepSel', {n:vehicleHit.occupant.name}), '#7fb0ff');
+        radio(TXT(VEHTXT(vehicleHit, 'r.jeepSel'), {n:vehicleHit.occupant.name}), '#7fb0ff');
       }
       lastClickUnit = null;
     } else {
@@ -1089,7 +1072,7 @@ cv.addEventListener('mouseup', e=>{
         }
         if(window._pvp && window._pvp.rol === 'guest') window._pvp.net.push(`salas/${window._pvp.sala}/orden`, {tipo:'movJeep', tid:selVehicle.id, x:Math.round(p.x), y:Math.round(p.y), ts:Date.now()}).catch(()=>{});
         if(typeof sfx==='function') sfx('order_confirm');
-        radio(`${selVehicle.occupant.name} (jeep) → ${Math.floor(p.x)},${Math.floor(p.y)}`, '#7fb0ff');
+        radio(`${selVehicle.occupant.name} (${selVehicle.tipo === 'TANQUE' ? 'TANQUE' : 'JEEP'}) → ${Math.floor(p.x)},${Math.floor(p.y)}`, '#7fb0ff');
       } else {
         const sel=g.units.filter(u=>u.sel&&!u.dead&&!u.inside);
         if(sel.length>0){
@@ -1184,7 +1167,7 @@ function ejectFromTurret(){
     veh.sel = false;
     veh.tx = veh.x; veh.ty = veh.y;  /* parar movemento */
     u.sel = true;
-    radio(TXT('r.saiuJeep', {n:u.name}), '#ffd24a');
+    radio(TXT(VEHTXT(veh, 'r.saiuJeep'), {n:u.name}), '#ffd24a');
     if(typeof sfx==='function') sfx('order_confirm');
   }
 }

@@ -39,7 +39,11 @@ function efxCura(ux, uy, vx, vy){
   const x = (ux + vx) / 2, y = (uy + vy) / 2;
   /* Reutilízase o sistema de chispas que xa existe; ademais, a capa de
      luz xa as le como focos, así que a soldadura ilumina soa. */
-  if(typeof fxSparks === 'function' && Math.random() < 0.5) fxSparks(x, y, 0);
+  if(typeof fxSparks === 'function' && Math.random() < 0.5){
+    fxSparks(x, y, 0);
+    /* Na néboa non se ve nada: a soldadura dun enxeñeiro inimigo delataba onde estaba. */
+    if(typeof posVisible === 'function' && !posVisible(x, y)) _fx.length = Math.max(0, _fx.length - 3);
+  }
 }
 
 /* Marca de abate do sniper, no punto onde caeu o obxectivo. */
@@ -428,6 +432,7 @@ function efxDebuxar(g, dt){
   _efxOndas = _efxOndas.filter(o => o.vida > 0);
   for(const o of _efxOndas){
     const a = Math.max(0, o.vida / o.max);
+    if(hdOnda(ctx, o.x, o.y, o.r, a * .8, (o.big ? 2.6 : 1.7) * a + .4)) continue;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = `rgba(255,200,130,${a * 0.7})`;
@@ -468,7 +473,9 @@ function efxDebuxar(g, dt){
     for(const v of g.units){
       if(v.dead || v.inside) continue;
       if(!v._curandoT || g.t - v._curandoT > EFX.curaFrames) continue;
+      if(v.team === ET && !foeVisible(v, g)) continue;   /* a cruz tampouco delata a quen tapa a néboa */
       const pulso = 0.55 + 0.45 * Math.sin(g.t * 0.25);
+      if(hdCruz(ctx, v.x, v.y - 34 - 2 * pulso, .75 + .25 * pulso)) continue;
       ctx.save();
       ctx.globalAlpha = pulso;
       ctx.fillStyle = EFX.curaCor;

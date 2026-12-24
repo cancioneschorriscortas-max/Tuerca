@@ -113,7 +113,7 @@ async function endBattle(g){
         {
           a.rival = {con: b.id, conNome: b.name, op: DATA.opCount};
           b.rival = {con: a.id, conNome: a.name, op: DATA.opCount};
-          lines.push(`<div style="color:#ff9a3c; margin:6px 0;">⚡ RIVALIDADE — <b>${a.name} vs ${b.name}</b>: ${ua.kills} contra ${ub.kills} baixas nesta op. Isto vai ser persoal.</div>`);
+          lines.push(`<div style="color:#ff9a3c; margin:6px 0;">⚡ ${TXT('deb.rival', {a: a.name, b: b.name, x: ua.kills, y: ub.kills})}</div>`);
           break outer;
         }
       }
@@ -320,13 +320,7 @@ async function endBattle(g){
                 : '#ff5340';
       line += `<div style="margin-left:24px; margin-bottom:8px; font-style:italic; color:${col};">«${frase}»</div>`;
     }
-    /* (v0.15) Subidas de skill — o corpo aprende do que fixo */
-    if(u._lvlUps && u._lvlUps.length){
-      for(const lu of u._lvlUps){
-        const roman = ['','I','II','III'][lu.lv];
-        line += `<div style="margin-left:24px; color:#9fd0ff;">${TXT('deb.skillUp', {sk: skillLabel(lu.id), r: roman, b: Math.round(lu.bonus*100), stat: statName(lu.stat)})}</div>`;
-      }
-    }
+    /* as subidas de nivel van xuntas arriba do informe: habBloque() */
     lines.push(line);
   }
 
@@ -581,10 +575,7 @@ async function endBattle(g){
   }
   /* (v0.19 R2) Entregar a reconstrución se o taller acabou */
   entregarReconstruccion(lines);
-  /* (v0.18) Fanfarria de skills se alguén subiu de nivel */
-  if(survivors.some(u => u._lvlUps && u._lvlUps.length)){
-    setTimeout(() => sfx('levelup'), 400);
-  }
+  if(typeof habSubidas === 'function' && habSubidas().some(x => x.a > x.de)) setTimeout(() => sfx('levelup'), 400);
   $('dbTitle').textContent = g.result==='victory'
     ? TXT('deb.vitoria')
     : TXT('deb.derrota');
@@ -602,6 +593,7 @@ async function endBattle(g){
      é exactamente igual de bo número ca o primeiro. Ninguén llo vai
      dicir ao xogador.
      ============================================================ */
+  pintarBotonTaller();
   if(g.operacion){
     const rec = g.rescatados || g.reparados || g.extraidos || g.sabotados || 0;
     const perd = g.reciclables || 0;
@@ -735,7 +727,7 @@ async function showHangar(){
         ${(u.traits||[]).map(t=>`<span class="tag">${tagLabel(t)}</span>`).join('')}
         ${medalsHtml}
         ${(u.equipment||[]).map(e=>`<span class="tag" style="color:#c8a86a; border-color:#c8a86a;">⚙ ${eqLabel(e)}</span>`).join('')}
-        ${skillTagsHTML(u)}
+        ${habTagHTML(u)}
         ${u.renacido ? `<span class="tag" style="color:#ff9a3c; border-color:#ff9a3c;">${TXT('hg.renacido')}</span>` : ''}
         ${u.desdeCero ? `<span class="tag" style="color:#7fdc7f; border-color:#7fdc7f;">${TXT('hg.novo')}</span>` : ''}
         ${u.folga && u.folga.ops>0 ? `<span class="tag" style="color:#ff5340; border-color:#ff5340;">${TXT('hg.folga', {ops: u.folga.ops+' op'+(u.folga.ops>1?'s':''), por: u.folga.por})}</span>` : ''}
@@ -743,9 +735,9 @@ async function showHangar(){
         ${u.sinergia && SINERXIAS[u.sinergia] ? `<span class="tag" style="color:#ffd700; border-color:#ffd700;">✦ ${SINERXIAS[u.sinergia].label}</span>` : ''}
         ${Object.keys(u.habilidades||{}).filter(k => u.habilidades[k] && HABILIDADES[k]).map(k =>
           `<span class="tag" style="color:#b48aff; border-color:#b48aff;" title="${HABILIDADES[k].desc}">◈ ${HABILIDADES[k].label}</span>`).join('')}
-        <button class="bio-btn" data-bio="${i}">${TXT('hg.biografia')}</button>
+        <span class="rbot"><button class="bio-btn" data-bio="${i}">${TXT('hg.biografia')}</button>
         <button class="rename-btn" data-ren="${i}">${TXT('hg.renombrar')}</button>
-        <button class="bio-btn" data-equip="${i}" style="color:#c8a86a;">${TXT('hg.mellorar')}</button>
+        <button class="bio-btn" data-equip="${i}" style="color:#c8a86a;">${TXT('hg.mellorar')}</button></span>
       </label>`;
     }).join('');
     list.querySelectorAll('input').forEach(cb=>{
@@ -1107,7 +1099,7 @@ function showDespiece(){
       await saveData(DATA);
       showDespiece();
       const chd = $('chatarraDisplay');
-      if(chd) chd.textContent = `⚙ CHATARRA: ${DATA.chatarra||0}`;
+      if(chd) chd.textContent = `⚙ ${TXT('mt.chatarra').toUpperCase()}: ${DATA.chatarra||0}`;
     });
   });
   /* (v0.28) Montaxe desde cero */
@@ -1127,7 +1119,7 @@ function showDespiece(){
       setTimeout(() => {
         if(bDesm.isConnected && bDesm.dataset.armed){
           delete bDesm.dataset.armed;
-          bDesm.textContent = 'DESMANTELAR';
+          bDesm.textContent = TXT('dp.desmBtn');
           bDesm.style.background = '';
         }
       }, 4000);
@@ -1242,32 +1234,32 @@ function showReconstruir(iaIdx){
   const rec = (DATA.iaArquivo||[])[iaIdx];
   if(!rec || DATA.reconstruccion) return;
   const pzs = DATA.piezas || [];
-  let body = `<div class="small" style="margin-bottom:8px;">Reconstruíndo a IA de <b style="color:#9fd0ff;">${rec.name}</b> (${rec.cls}). Custo base ${RECON_COST}⚙ · recambio xenérico +${RECON_RECAMBIO}⚙ por slot baleiro.</div>
-  <div class="small" style="color:#c8a86a; margin-bottom:10px;">⚙ CHATARRA: <b>${DATA.chatarra||0}</b></div>`;
+  let body = `<div class="small" style="margin-bottom:8px;">${TXT('mt.recon', {n: `<b style="color:#9fd0ff;">${rec.name}</b>`, c: clsLabel(rec.cls), b: RECON_COST, r: RECON_RECAMBIO})}</div>
+  <div class="small" style="color:#c8a86a; margin-bottom:10px;">⚙ ${TXT('mt.chatarra').toUpperCase()}: <b>${DATA.chatarra||0}</b></div>`;
   for(const s of RECON_SLOTS){
     const opcions = pzs.filter(p => s.acepta.includes(p.tipo));
     body += `<div style="padding:5px 0; border-bottom:1px solid #333;">
       <b>${pezaLabel(s.slot).toUpperCase()}</b>:
       <select data-slot="${s.slot}" style="background:#111; color:#cfe0ff; border:1px solid #555; font-family:inherit;">
-        <option value="">— Recambio xenérico (+${RECON_RECAMBIO}⚙) —</option>
-        ${opcions.map(p=>`<option value="${p.id}">${p.nova ? PEZA_LABEL[p.tipo] + ' de ' + p.deCls : PEZA_LABEL[p.tipo] + ' de ' + p.deNome + ' (' + p.deCls + ')'}</option>`).join('')}
+        <option value="">— ${TXT('mt.recambio', {r: RECON_RECAMBIO})} —</option>
+        ${opcions.map(p=>`<option value="${p.id}">${pezaLabel(p.tipo)} · ${p.nova ? p.deCls : p.deNome + ' (' + p.deCls + ')'}</option>`).join('')}
       </select>
     </div>`;
   }
   body += VISTA_HTML;
   body += `<div style="margin-top:12px;"><b id="reconTotal" style="color:#c8a86a;"></b></div>
   <div style="margin-top:8px;">
-    <button class="bio-btn" id="reconConfirm" style="color:#9fd0ff; border-color:#9fd0ff;">▸ ENSAMBLAR (ocupa o taller 1 operación)</button>
-    <button class="bio-btn" id="reconBack">◂ volver</button>
+    <button class="bio-btn" id="reconConfirm" style="color:#9fd0ff; border-color:#9fd0ff;">${TXT('mt.ensamblar')}</button>
+    <button class="bio-btn" id="reconBack">◂ ${TXT('hb.pechar')}</button>
   </div>`;
   fondoModal('taller');
-  $('bioTitle').innerHTML = `⚙ RECONSTRUCTOR — ${rec.name}`;
+  $('bioTitle').innerHTML = `⚙ ${TXT('mt.reconTit')} — ${rec.name}`;
   $('bioBody').innerHTML = body;
   $('bioModal').style.display = 'flex';
   const calcTotal = () => {
     let total = RECON_COST;
     $('bioBody').querySelectorAll('select[data-slot]').forEach(sel => { if(!sel.value) total += RECON_RECAMBIO; });
-    $('reconTotal').textContent = `TOTAL: ${total}⚙` + (total > (DATA.chatarra||0) ? '  — CHATARRA INSUFICIENTE' : '');
+    $('reconTotal').textContent = `${TXT('mt.total')}: ${total}⚙` + (total > (DATA.chatarra||0) ? '  — ' + TXT('mt.nonChega') : '');
     $('reconConfirm').disabled = total > (DATA.chatarra||0);
     $('reconConfirm').style.opacity = total > (DATA.chatarra||0) ? 0.4 : 1;
     /* A clase vén da IA que se reconstrúe; as pezas alleas vense por riba. */
@@ -1458,16 +1450,15 @@ function showMontaxe(){
   let body = _pd
     ? `<div class="small" style="margin-bottom:8px;">${TXT('mt.diaUnDesc', {e: PEZA_ESTANDAR, a: PEZA_ALLEA})}</div>
   <div class="small" style="color:#c8a86a; margin-bottom:10px;">${TXT('mt.diaUnPres', {n: DATA.chatarra||0})}</div>`
-    : `<div class="small" style="margin-bottom:8px;">Robot NOVO ensamblado no taller. Custo base ${MONTAXE_COST}⚙ · recambio xenérico +${RECON_RECAMBIO}⚙ por slot baleiro.<br>
-    <b>O CHASIS decide a clase</b> (recambio xenérico = GRUNT). IA en branco: nome novo, sen memorias, confianza baixa (~40). As pezas achegan herdanza de experiencia e habilidades cruzadas — tropas especiais por confianza.</div>
-  <div class="small" style="color:#c8a86a; margin-bottom:10px;">⚙ CHATARRA: <b>${DATA.chatarra||0}</b></div>`;
+    : `<div class="small" style="margin-bottom:8px;">${TXT('mt.explica', {c: MONTAXE_COST, r: RECON_RECAMBIO})}</div>
+  <div class="small" style="color:#c8a86a; margin-bottom:10px;">⚙ ${TXT('mt.chatarra').toUpperCase()}: <b>${DATA.chatarra||0}</b></div>`;
   for(const s of RECON_SLOTS){
     const opcions = pzs.filter(p => s.acepta.includes(p.tipo));
     body += `<div style="padding:5px 0; border-bottom:1px solid #333;">
       <b>${pezaLabel(s.slot).toUpperCase()}</b>:
       <select data-slot="${s.slot}" style="background:#111; color:#cfe0ff; border:1px solid #555; font-family:inherit;">
-        <option value="">${_pd ? TXT('mt.diaUnSerie', {e: PEZA_ESTANDAR}) : `— Recambio xenérico (+${RECON_RECAMBIO}⚙) —`}</option>
-        ${opcions.map(p=>`<option value="${p.id}">${p.nova ? PEZA_LABEL[p.tipo] + ' de ' + p.deCls : PEZA_LABEL[p.tipo] + ' de ' + p.deNome + ' (' + p.deCls + ')'}</option>`).join('')}
+        <option value="">${_pd ? TXT('mt.diaUnSerie', {e: PEZA_ESTANDAR}) : `— ${TXT('mt.recambio', {r: RECON_RECAMBIO})} —`}</option>
+        ${opcions.map(p=>`<option value="${p.id}">${pezaLabel(p.tipo)} · ${p.nova ? p.deCls : p.deNome + ' (' + p.deCls + ')'}</option>`).join('')}
       </select>
     </div>`;
   }
@@ -1475,11 +1466,11 @@ function showMontaxe(){
   body += `<div id="montFis" class="small" style="margin-top:10px; line-height:1.7;"></div>
   <div style="margin-top:12px;"><b id="montTotal" style="color:#c8a86a;"></b> <span id="montCls" style="color:#7fdc7f;"></span></div>
   <div style="margin-top:8px;">
-    <button class="bio-btn" id="montConfirm" style="color:#7fdc7f; border-color:#7fdc7f;">${_pd ? TXT('mt.diaUnBoton') : '▸ ENSAMBLAR (ocupa o taller 1 operación)'}</button>
-    ${_pd ? '' : '<button class="bio-btn" id="montBack">◂ volver</button>'}
+    <button class="bio-btn" id="montConfirm" style="color:#7fdc7f; border-color:#7fdc7f;">${_pd ? TXT('mt.diaUnBoton') : TXT('mt.ensamblar')}</button>
+    ${_pd ? '' : '<button class="bio-btn" id="montBack">◂ ' + TXT('hb.pechar') + '</button>'}
   </div>`;
   fondoModal('taller');
-  $('bioTitle').innerHTML = `⚒ MONTAXE DESDE CERO`;
+  $('bioTitle').innerHTML = TXT('dp.montaxeTit');
   $('bioBody').innerHTML = body;
   $('bioModal').style.display = 'flex';
   const primeiro = montaxePrimeiroDia();
@@ -1508,10 +1499,10 @@ function showMontaxe(){
        que tes e quedar a deber: iso é a decisión, non un erro. Fóra do
        primeiro día segue mandando o tope de sempre. */
     const falta = total - (DATA.chatarra || 0);
-    $('montTotal').textContent = `TOTAL: ${total}⚙`
-      + (primeiro ? (falta > 0 ? `  — QUEDAS A DEBER ${falta}⚙` : `  — SÓBRANCHE ${-falta}⚙`)
-                  : (falta > 0 ? '  — CHATARRA INSUFICIENTE' : ''));
-    $('montCls').textContent = `→ clase: ${clsPreview}`;
+    $('montTotal').textContent = `${TXT('mt.total')}: ${total}⚙`
+      + (primeiro ? (falta > 0 ? '  — ' + TXT('mt.debes', {n: falta}) : '  — ' + TXT('mt.sobran', {n: -falta}))
+                  : (falta > 0 ? '  — ' + TXT('mt.nonChega') : ''));
+    $('montCls').textContent = `→ ${clsPreview}`;
 
     /* O QUE VAS LEVAR, ANTES DE PAGALO. Sen isto o xogador solta 20⚙ por
        unha peza doutra clase e non se entera nunca de que comprou: as
@@ -1844,6 +1835,9 @@ function entregarReconstruccion(lines){
      brazo dereito, o esquerdo segue sendo recambio da clase do chasis,
      e o robot vese asimétrico. Iso é o correcto — está feito de anacos. */
   rec.montaxe = montaxeCrua(Object.values(R.pezas));
+  /* A EXPERIENCIA VEN NAS PEZAS: cada unha trae a súa parte do que viviu o doador.
+     As súas propias non contan: esa experiencia xa a ten, e senón caer sería un negocio. */
+  rec.xpMais = (rec.xpMais || 0) + Object.values(R.pezas).reduce((n, p) => n + (p && p.deId === rec.id ? 0 : habXPPeza(p)), 0);
   if(!Object.keys(rec.montaxe).length) delete rec.montaxe;
   rec.reconstruidoOp = DATA.opCount;
   /* A DESIGNACIÓN, e o momento no que nace. ÓPTIMA ten palabra para as
@@ -1890,34 +1884,19 @@ function entregarReconstruccion(lines){
   try{ if(typeof diarioReensamblado === 'function') diarioReensamblado(rec, [...doadores], !!R.desdeCero); }catch(e){}
   DATA.reconstruccion = null;
   /* Debrief */
+  const _quen = doadores.size ? TXT('ent.con', {d: [...doadores].join(', ')}) : TXT('ent.sen');
   lines.push(`<div style="border:1px solid ${R.desdeCero?'#5a8a5a':'#5a80a8'}; padding:10px 14px; margin:12px 0; color:${R.desdeCero?'#7fdc7f':'#9fd0ff'};">
-    ${R.desdeCero?'⚒':'⟲'} <b>${rec.name} ${R.desdeCero?'ENSAMBLADO DESDE CERO':'REENSAMBLADO'}</b>${doadores.size ? ` con pezas de ${[...doadores].join(', ')}` : ' con recambios xenéricos'}.
-    Confianza: ${rec.confianza}.${R.desdeCero?' IA en branco: sen memorias, todo por demostrar.':' Estado: RENACIDO.'}</div>`);
-  const subidas = [];
-  for(const id of Object.keys(SKILLS)){
-    const lv = skillLevel(rec.activity, id);
-    if(lv > lvlAntes[id]) subidas.push(`${SKILLS[id].label} ${['','I','II','III'][lv]}`);
-  }
-  if(subidas.length){
-    lines.push(`<div style="margin-left:24px; color:#9fd0ff;" class="small">▲ As pezas lembran: ${subidas.join(', ')}</div>`);
-  }
-  if(rec.habilidades){
-    lines.push(`<div style="margin-left:24px; color:#b48aff;" class="small">◈ Habilidades herdadas: ${
-      Object.keys(rec.habilidades).map(k => HABILIDADES[k]
-        ? `<b>${HABILIDADES[k].label}</b> (${HABILIDADES[k].desc})` : k).join(' · ')}</div>`);
-  }
+    ${R.desdeCero?'⚒':'⟲'} <b>${TXT(R.desdeCero ? 'ent.novo' : 'ent.volve', {n: rec.name})}</b> ${_quen} ${TXT(R.desdeCero ? 'ent.novo2' : 'ent.volve2', {c: rec.confianza})}</div>`);
+  if(habNivel(rec) > 1) lines.push(`<div style="margin-left:24px; color:#9fd0ff;" class="small">▲ ${TXT('hb.tallerN', {n: habNivel(rec)})}</div>`);
+  if(rec.habilidades) lines.push(`<div style="margin-left:24px; color:#b48aff;" class="small">◈ ${TXT('ent.herda')}: ${Object.keys(rec.habilidades).map(k => HABILIDADES[k] ? `<b>${HABILIDADES[k].label}</b> (${HABILIDADES[k].desc})` : k).join(' · ')}</div>`);
   /* (R3) A SINERXÍA revélase agora — ou non houbo sorte */
   if(rec.sinergia){
     const s = SINERXIAS[rec.sinergia];
-    lines.push(`<div style="margin-left:24px; color:#ffd700;"><b>✦ SINERXÍA INESPERADA: ${s.label}</b> — ${s.desc}</div>`);
+    lines.push(`<div style="margin-left:24px; color:#ffd700;"><b>✦ ${TXT('ent.sinerxia')}: ${s.label}</b> — ${s.desc}</div>`);
     setTimeout(() => sfx('levelup'), 900);
   }
   /* ÓPTIMA sempre ten algo que dicir do reciclaxe */
-  const optRecon = [
-    'La unidad presenta ecos de personalidad múltiple. Dentro de parámetros. El entusiasmo no requiere coherencia.',
-    `Reensamblaje completado con material de ${doadores.size} donantes. La sinergia es obligatoria. El duelo, opcional.`,
-    'Se recuerda que las piezas reutilizadas conservan garantía emocional limitada. No aplicable.',
-  ];
+  const optRecon = [TXT('ent.opt1'), TXT('ent.opt2', {n: doadores.size}), TXT('ent.opt3')];
   lines.push(`<div style="margin-left:24px; color:#e8c060;" class="small">▣ ÓPTIMA: ${optRecon[Math.floor(Math.random()*optRecon.length)]}</div>`);
   /* Memorial: marcar doadores como DESPEZADOS e ao propio como reensamblado */
   DATA.fallen = (DATA.fallen||[]).map(f => {
@@ -2631,12 +2610,35 @@ $('btnBack').onclick = () => {
     campanaPeche(game, seguir);
   } else seguir();
 };
+/* O TALLER, Á VISTA. Montar robots propios é o que fai distinto este xogo e estaba ao fondo de
+   DESPECE. Agora hai un botón no hangar e outro no informe de despois da batalla. */
+function abrirTaller(){
+  if(DATA.reconstruccion) showDespiece();              /* ocupado: alí conta por quen */
+  else if(montaxePrimeiroDia()) escollaClaseAberta();
+  else showMontaxe();
+}
+function pintarBotonTaller(){
+  const b = $('btnTaller'), d = $('btnBackTaller'), oc = DATA.reconstruccion;
+  if(d) d.textContent = TXT('tl.ir');
+  if(b) b.innerHTML = `<span>${TXT(oc ? 'tl.ocupado' : 'tl.crear')}</span><small>${oc ? TXT('tl.ocupadoSub', {n: oc.rec.name}) : TXT('tl.sub', {p: (DATA.piezas || []).length, c: DATA.chatarra || 0})}</small>`;
+}
+const _idiomaSenTaller = aplicarIdioma;
+aplicarIdioma = function(){ const r = _idiomaSenTaller.apply(this, arguments); if(DATA) pintarBotonTaller(); return r; };
+const _hangarSenTaller = showHangar;
+showHangar = async function(){
+  const r = await _hangarSenTaller.apply(this, arguments);
+  pintarBotonTaller();
+  if(window._irTaller){ window._irTaller = false; abrirTaller(); }
+  return r;
+};
+if($('btnTaller')) $('btnTaller').onclick = abrirTaller;
+if($('btnBackTaller')) $('btnBackTaller').onclick = () => { window._irTaller = true; $('btnBack').onclick(); };
 $('btnBioClose').onclick=()=>{
   /* O mesmo motivo có ◂ volver: no primeiro día o taller non se pecha.
      Deixar unha porta aberta na única pantalla obrigatoria do xogo é
      tanto como non facela obrigatoria. */
   if(typeof montaxePrimeiroDia === 'function' && montaxePrimeiroDia()
-     && $('bioTitle') && /MONTAXE/.test($('bioTitle').textContent || '')) return;
+     && $('montConfirm')) return;
   $('bioModal').style.display='none';
 };
 $('bioModal').addEventListener('click', e=>{ if(e.target.id==='bioModal') $('bioModal').style.display='none'; });

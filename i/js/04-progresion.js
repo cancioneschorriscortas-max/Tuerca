@@ -363,7 +363,7 @@ function xerarPezas(rec, unit, opNum){
       id: 'PZ' + DATA.pieceSeq,
       tipo,
       deNome: unit.name, deId: unit.id, deCls: unit.cls,
-      act: Math.round(act[sk.track] || 0),
+      act: Math.round(act[sk.track] || 0), xp: habXP(rec),
       op: opNum,
     };
   });
@@ -439,7 +439,7 @@ function xerarPezasCompletas(rec){
       id: 'PZ' + DATA.pieceSeq,
       tipo,
       deNome: rec.name, deId: rec.id, deCls: rec.cls,
-      act: Math.round(act[sk.track] || 0),
+      act: Math.round(act[sk.track] || 0), xp: habXP(rec),
       op: DATA.opCount,
     };
   });
@@ -468,6 +468,7 @@ function valorUnidade(rec){
   if(typeof SKILLS !== 'undefined' && typeof skillLevel === 'function'){
     for(const id of Object.keys(SKILLS)) v += MM.POR_SKILL_LV * skillLevel(rec.activity, id);
   }
+  v += MM.POR_SKILL_LV * 2 * habLista(rec).length;
   v += MM.POR_MEDALLA * ((rec.medals || []).length);
   v += MM.POR_EQUIPO  * ((rec.equipment || []).length);
   return Math.round(v);

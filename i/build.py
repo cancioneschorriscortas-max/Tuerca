@@ -7,6 +7,7 @@ ROOT = pathlib.Path(__file__).parent
 # codepage ANSI (cp1252) e peta cos emojis dos botóns e cos acentos.
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
 css = (ROOT / 'css/style.css').read_text(encoding='utf-8')
+css_aaa = (ROOT / 'css/aaa.css').read_text(encoding='utf-8')
 
 # A lista de scripts LESE do index.html, non se escribe aquí.
 #
@@ -27,6 +28,7 @@ js = '\n'.join((ROOT / 'js' / f).read_text(encoding='utf-8') for f in FILES)
 # Ao meter o CSS dentro do HTML, as rutas pasan a ser relativas a dist/,
 # así que '../ui/' deixa de valer e hai que deixalo en 'ui/'.
 css = css.replace('../ui/', 'ui/')
+css_aaa = css_aaa.replace('../ui/', 'ui/')
 # O manifesto de voces vai INLINE: é pequeno (JSON de rutas) e así o dist
 # segue sendo autónomo e non fai nin unha petición para sabelo.
 _man = ROOT / 'voces' / 'manifest.js'
@@ -34,6 +36,7 @@ _man_txt = _man.read_text(encoding='utf-8') if _man.exists() else 'window._VOCES
 html = re.sub(r'<script src="voces/manifest\.js"></script>',
               '<script>\n' + _man_txt + '</script>', html, count=1)
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')
+html = html.replace('<link rel="stylesheet" href="css/aaa.css">', '<style>\n' + css_aaa + '</style>')
 html = re.sub(r'(<script src="js/[^"]+"></script>\s*)+',
               lambda m: '<script>\n' + js + '\n</script>\n', html, count=1)
 assert '<script src=' not in html, 'quedaron scripts externos sen absorber'
@@ -82,5 +85,8 @@ if os.path.isdir(_usrc):
         _o = os.path.join(_usrc, _f)
         if os.path.isfile(_o): _sh.copy2(_o, os.path.join(_udst, _f)); _n += 1
     _kb = sum(os.path.getsize(os.path.join(_udst, f)) for f in os.listdir(_udst)) // 1024
+    for _c in ('aaa', 'letra', 'hd'):   # a arte en tinta, as láminas e as letras van enteiras
+        if os.path.isdir(os.path.join(_usrc, _c)): _sh.copytree(os.path.join(_usrc, _c), os.path.join(_udst, _c))
+    _kb = sum(os.path.getsize(os.path.join(_r, _f)) for _r, _, _fs in os.walk(_udst) for _f in _fs) // 1024
     print(f'ui/ -> dist ({_n} imaxes, {_kb} KB)')
 print(f'OK -> {out} ({len(html)//1024} KB)')

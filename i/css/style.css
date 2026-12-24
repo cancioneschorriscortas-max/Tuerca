@@ -62,10 +62,11 @@
      convertíase nunha franxa verde a todo o ancho da páxina. */
   #cv{
     width:100%; display:block; background:var(--grass);
-    border:2px solid var(--phos-dim); image-rendering:pixelated;
+    border:2px solid var(--phos-dim);
     cursor:crosshair;
   }
   #wrap::after{
+    display:none;   /* as raias de monitor vello emborronaban a tinta */
     content:''; position:absolute; inset:0; pointer-events:none;
     background:repeating-linear-gradient(0deg, rgba(0,0,0,var(--scan)) 0 1px, transparent 1px 3px);
   }
@@ -581,3 +582,17 @@
   }
   .ax-teclas dd{font-family:var(--fnt-dato); font-size:10.5px; color:#8d8574;}
   .ax-obx{font-family:var(--fnt-dato); font-size:10.5px; line-height:1.6; color:#8d8574;}
+
+  /* ====== A BATALLA ENCHE A PANTALLA ======
+     O mapa medía 970 px fose cal fose a pantalla: en 1920 quedaba media
+     ventá baleira. Medra ata onde collan debaixo os botóns e a radio. O
+     anaco de mapa que se ve é o mesmo: só cambia o tamaño. */
+  @media (min-width:1101px){
+    #battle{width:max(1000px, min(100%, calc((100vh - 268px) * 16 / 9 + 300px))) !important; max-width:none !important;}
+    #battleLayout, #wrap, #hud, #radio{max-width:none;}
+    #hud{flex-wrap:nowrap; align-items:center;}
+    #prodbar{flex:1 1 auto;}
+    #sidePanel{min-height:0;} #btnAbort{white-space:nowrap; flex:none;}
+    #radio{max-height:104px; overflow-y:auto;}
+  }
+  .portrait-frame canvas, #brPortrait, #estReconRetrato{image-rendering:auto !important;}

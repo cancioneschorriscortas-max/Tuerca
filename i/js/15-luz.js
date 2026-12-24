@@ -143,12 +143,13 @@ function sombrasDebuxar(g){
   }
   /* Os HQ son caixas: sombra rectangular, non elipse. */
   for(const h of g.hq){
+    if(g.senBases) break;   /* na campaña non hai base: tampouco a súa sombra */
     ctx.fillRect(h.x + dx, h.y + dy, h.w, h.h);
   }
   /* Os muros tamén proxectan: son a cobertura do campo. Ollo, gárdanse
      polo CENTRO e sen tamaño (buildWallsFromMap), non pola esquina. */
   for(const w of (g.walls || [])){
-    if(w.destroyed) continue;
+    if(w.destroyed || (typeof hdMuro === 'function' && HI.faltan === 0)) continue;
     ctx.fillRect(w.x - 8 + dx, w.y - 8 + dy, 16, 16);
   }
   ctx.restore();
@@ -321,6 +322,8 @@ function luzComporFrame(g, dt){
   if(LUZ.bloom){
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+    /* en tinta a explosión xa vai debuxada: tanto halo sumado deixaba a pelexa en branco */
+    const _halo = hdT() ? 0.11 : 0.30;
     for(const f of fontes){
       /* A luz propia das tropas non derrama: só evita que se afoguen.
          Se fixese halo, as unidades parecerían farois andando. */
@@ -328,7 +331,7 @@ function luzComporFrame(g, dt){
       const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.5);
       grd.addColorStop(0, f.c);
       grd.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = f.a * 0.30;
+      ctx.globalAlpha = f.a * _halo;
       ctx.fillStyle = grd;
       ctx.fillRect(f.x - f.r*1.5, f.y - f.r*1.5, f.r*3, f.r*3);
     }

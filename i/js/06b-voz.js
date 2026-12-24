@@ -11,7 +11,8 @@
 
 /* ---------- modo ---------- */
 function vozModo(){
-  try{ return localStorage.getItem('tuerca-voz') || 'chios'; }catch(e){ return 'chios'; }
+  /* 'full' por defecto desde que as 37 frases teñen gravación nas tres linguas; os robots seguen a chíos */
+  try{ return localStorage.getItem('tuerca-voz') || 'full'; }catch(e){ return 'full'; }
 }
 function vozCiclarModo(){
   const orde = ['off', 'chios', 'full'];

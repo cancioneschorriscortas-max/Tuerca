@@ -93,6 +93,7 @@ function mon3dDebuxar(ctx, m, equipo, x, y, estado, dir, fase){
   const pousada = mon3dPousada(m, dir);
   const suav = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
+  ctx.save(); if(PROBA.robot !== 1){ ctx.translate(x, y+8); ctx.scale(PROBA.robot, PROBA.robot); ctx.translate(-x, -y-8); }
   let algo = false;
   for(const capa of orde){
     const slot = MON3D_SLOT_DE[capa];
@@ -111,6 +112,7 @@ function mon3dDebuxar(ctx, m, equipo, x, y, estado, dir, fase){
     ctx.drawImage(a.im, cadro*a.w, 0, a.w, a.h, Math.round(px), Math.round(py), a.w, a.h);
     algo = true;
   }
+  ctx.restore();
   ctx.imageSmoothingEnabled = suav;
   return algo;
 }

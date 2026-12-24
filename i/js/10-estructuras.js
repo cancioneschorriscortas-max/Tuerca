@@ -34,7 +34,7 @@ function tickTurrets(g){
       let foe = null, fd = 1e9;
       for(const v of g.units){
         if(v.dead || v.team===tu.team) continue;
-        if(v.inside) continue;  /* non disparar a unidades dentro doutra torreta */
+        if(v.inside || v._sumido > g.t) continue;  /* non disparar a unidades dentro doutra torreta */
         const d = Math.hypot(v.x-tu.x, v.y-tu.y);
         if(d < fd && d <= tu.rng){ foe = v; fd = d; }
       }
@@ -51,14 +51,14 @@ function tickTurrets(g){
         const aligned = Math.abs(diff) < 0.35;
         if(aligned && tu.cool<=0){
           tu.cool = tu.fireRate; sfxT('shot_turret', 85);
-          const _dCobT = enCobertura(foe, {x:tu.x, y:tu.y, cls:''}, g) ? tu.dmg * 0.75 : tu.dmg;
+          const _dCobT = habRecibe(foe, enCobertura(foe, {x:tu.x, y:tu.y, cls:''}, g) ? tu.dmg * 0.75 : tu.dmg, g);
           foe.hp -= _dCobT;
           if(foe.act) foe.act.dmgTaken += _dCobT;
           /* Boca do cañón: 18px desde o centro na dirección do foe */
           const mx = tu.x + Math.cos(angleToFoe) * 18;
           const my = tu.y + Math.sin(angleToFoe) * 18;
           g.tracers.push({x1:mx,y1:my,x2:foe.x,y2:foe.y,t:8,team:tu.team});
-          if(foe.hp<=0 && !foe.dead && !cheatDeath(foe, g)){
+          if(foe.hp<=0 && !foe.dead && !cheatDeath(foe, g) && !habSalva(foe, g)){
             foe.dead = true;
             foe.deathCause = 'torreta';  /* (v0.12) memoria */
             if(typeof efxDesmontar === 'function') efxDesmontar(foe, 'torreta');
@@ -168,7 +168,7 @@ function tickVehicles(g){
           /* Transferir selección á estructura para que o xogador vexa o panel do jeep */
           if(u.sel){ u.sel = false; v.sel = true; }
           if(u.team === PT){
-            radio(TXT('r.ocupouJeep', {n:u.name}), '#7fdc7f');
+            radio(TXT(VEHTXT(v, 'r.ocupouJeep'), {n:u.name}), '#7fdc7f');
             if(typeof sfx==='function') sfx('order_confirm');
           }
         } else if(v.occupant && v.occupant.team !== u.team){
@@ -206,7 +206,7 @@ function tickVehicles(g){
            DENTRO (v.occupant.x = v.x) arrastraba unha unidade viva ao
            medio da masa maciza. Era a última fuga que quedaba e só saía
            nas partidas que chegaban a producir un tanque. */
-        else if(typeof macizoEn === 'function' && macizoEn(nx, ny)){ v.tx = v.x; v.ty = v.y; }
+        else if(typeof macizoVeh === 'function' && macizoVeh(nx, ny)){ v.tx = v.x; v.ty = v.y; }
         else if(!inWater(nx, ny)){
           v._blockingWall = null;
           v.x = nx; v.y = ny;
@@ -220,7 +220,7 @@ function tickVehicles(g){
       /* Buscar foe en rango */
       let foe = null, fd = 1e9;
       for(const e of g.units){
-        if(e.dead || e.team === v.team || e.inside) continue;
+        if(e.dead || e.team === v.team || e.inside || e._sumido > g.t) continue;
         const d = Math.hypot(e.x - v.x, e.y - v.y);
         if(d < fd && d <= v.rng){ foe = e; fd = d; }
       }
@@ -296,7 +296,7 @@ function tickVehicles(g){
         const ny = v.y + Math.sin(v.angle) * v.spd;
         const vbw2 = inWall(g, nx, ny);
         if(vbw2){ v._blockingWall = vbw2; }
-        else if(typeof macizoEn === 'function' && macizoEn(nx, ny)){ v.tx = v.x; v.ty = v.y; }
+        else if(typeof macizoVeh === 'function' && macizoVeh(nx, ny)){ v.tx = v.x; v.ty = v.y; }
         else if(!inWater(nx, ny)){
           v._blockingWall = null;
           v.x = nx; v.y = ny;
@@ -328,7 +328,7 @@ function tickVehicles(g){
         } else {
           vfoe.hp -= v.dmg * _kJeep * sp;
         }
-        const bx = v.x + Math.cos(v.angle) * 28, by = v.y + Math.sin(v.angle) * 28;
+        const _tq = v.tipo === 'TANQUE', bx = v.x + Math.cos(v.angle) * (_tq?38:28), by = v.y + Math.sin(v.angle) * (_tq?38:28) - (_tq?16:0);
         g.tracers.push({x1:bx, y1:by, x2:vfoe.x, y2:vfoe.y, t:8, team:v.team});
         v._revealT = g.t;
         sfxT('shot_tank', 110);
@@ -360,20 +360,20 @@ function tickVehicles(g){
         }
         const sx2 = structType === 'hq' ? structT.x + structT.w/2 : structT.x;
         const sy2 = structType === 'hq' ? structT.y + structT.h/2 : structT.y;
-        const bx = v.x + Math.cos(v.angle) * 28, by = v.y + Math.sin(v.angle) * 28;
+        const _tq = v.tipo === 'TANQUE', bx = v.x + Math.cos(v.angle) * (_tq?38:28), by = v.y + Math.sin(v.angle) * (_tq?38:28) - (_tq?16:0);
         g.tracers.push({x1:bx, y1:by, x2:sx2, y2:sy2, t:8, team:v.team});
       }
       if(foe && v.cool <= 0 && encarado){
         v.cool = Math.round(v.fireRate / (1 + ((v.occupant && v.occupant.skillVehFire) || 0))); sfxT(v.tipo==='TANQUE'?'shot_tank':'shot_jeep', 110); v._revealT = g.t; if(v.tipo==='TANQUE') addShake(g, 2.2);
-        const _dCobV = enCobertura(foe, {x:v.x, y:v.y, cls:''}, g) ? v.dmg * 0.75 : v.dmg;
+        const _dCobV = habRecibe(foe, enCobertura(foe, {x:v.x, y:v.y, cls:''}, g) ? v.dmg * 0.75 : v.dmg, g);
         foe.hp -= _dCobV;
         if(foe.act) foe.act.dmgTaken += _dCobV;
         /* Boca do cañón: punta do tubo coa rotación real (28px no tanque) */
-        const barrel = v.tipo === 'TANQUE' ? 28 : 16;
+        const barrel = v.tipo === 'TANQUE' ? 38 : 16;   /* o canón en tinta chega máis lonxe e vai alto */
         const mx = v.x + Math.cos(v.angle) * barrel;
-        const my = v.y + Math.sin(v.angle) * barrel;
+        const my = v.y + Math.sin(v.angle) * barrel - (v.tipo === 'TANQUE' ? 16 : 0);
         g.tracers.push({x1:mx, y1:my, x2:foe.x, y2:foe.y, t:8, team:v.team});
-        if(foe.hp <= 0 && !foe.dead && !cheatDeath(foe, g)){
+        if(foe.hp <= 0 && !foe.dead && !cheatDeath(foe, g) && !habSalva(foe, g)){
           foe.dead = true;
           foe.deathCause = (v.tipo==='TANQUE') ? 'TANQUE' : 'jeep';  /* (v0.12) memoria */
           if(v.occupant) v.occupant.kills++;
@@ -397,7 +397,7 @@ function tickVehicles(g){
         v.occupant = null;
         v.sel = false;
         v.tx = v.x; v.ty = v.y;
-        resolveEjection(u, v.x, v.y, 'jeep', g);
+        resolveEjection(u, v.x, v.y, v.tipo === 'TANQUE' ? 'tanque' : 'jeep', g);
       }
       v.team = -1;
     }
@@ -793,6 +793,7 @@ function fxUpdateDraw(dt){
   _fx = _fx.filter(p => p.life > 0);
   for(const p of _fx){
     const a = Math.max(0, p.life / p.max);
+    if(hdParticula(ctx, p, a)) continue;
     if(p.t === 'spark'){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -828,6 +829,7 @@ function secAgeTicks(g, s){
    partida (idea de Agarfal). Só decoración, determinista polo id do sector.
    Fases: 20s sacos terreiros · 45s caixas+bidón · 90s valla+bidón+saco extra. */
 function drawSectorProps(ctx, s, age, owner){
+  if(hdOcupado(ctx, s, age, owner)) return;
   if(owner !== 0 && owner !== 1) return;
   const hs = (s.id.charCodeAt ? s.id.charCodeAt(0)*31 : s.id*31) | 0;
   const hr = (n) => { const v = Math.sin(hs + n*7)*10000; return v - Math.floor(v); };
@@ -906,7 +908,7 @@ function draw(g){
   const _fxDt = fxTick();   /* (v0.55.1) dt real dispoñible desde o primeiro rect */
   /* Fondo: terreno por celdas (cache estático + ondas de agua animadas) */
   if(TERRAIN_CACHE){
-    ctx.drawImage(TERRAIN_CACHE, 0, 0);
+    hdDebuxar(ctx);
     /* (v0.52) plataformas de sector: zona industrial integrada no chan */
     if(g.sectors) for(const s of g.sectors){
       drawSectorPad(ctx, s);
@@ -921,7 +923,7 @@ function draw(g){
   for(const s of g.sectors){
     /* (v0.52) por riba das unidades só o DINÁMICO: aro do dono, luces, bandeira */
     const ocol = s.owner===0?'#4f8aff': s.owner===1?'#ff5340':'#8a8a80';
-    if(s.owner===0 || s.owner===1){
+    if((s.owner===0 || s.owner===1) && !hdDono(ctx, s, g.t, hdBando(s.owner))){
       /* aro do equipo en segmentos (fronte lexible sen tapar o xogo) */
       ctx.save();
       ctx.strokeStyle = ocol; ctx.lineWidth = 2.5;
@@ -935,7 +937,7 @@ function draw(g){
       ctx.fillStyle = ocol; ctx.fillRect(fx+1, fy-12, 7, 5);
     }
     /* 4 luces de perímetro (cor do dono; grises se neutral) con brillo */
-    for(let i = 0; i < 4; i++){
+    for(let i = 0; i < 4 && !hdT(); i++){
       const a = i*Math.PI/2 + Math.PI/4;
       const lx = s.x + Math.cos(a)*(s.r-4), ly = s.y + Math.sin(a)*(s.r-4);
       ctx.save();
@@ -946,8 +948,9 @@ function draw(g){
       ctx.restore();
     }
     ctx.fillStyle='#999'; ctx.font='bold 13px Courier New';
-    ctx.fillText('SECTOR '+s.id, s.x-32, s.y-s.r-6);
-    if(Math.abs(s.prog)>2 && Math.abs(s.prog)<100){
+    if(typeof hdRotulo === 'function' && hdSi()) hdNome(ctx, 'SECTOR '+s.id, s.x, s.y-s.r-8, 13, s.owner===0?'#8fb8ec':s.owner===1?'#f0907c':'#e6dcc0');
+    else ctx.fillText('SECTOR '+s.id, s.x-32, s.y-s.r-6);
+    if(Math.abs(s.prog)>2 && Math.abs(s.prog)<100 && !hdBarra(ctx, s.x-26, s.y+s.r+5, 52, 4, Math.abs(s.prog)/100, hdBando(s.prog>0?0:1))){
       ctx.fillStyle='#000'; ctx.fillRect(s.x-26,s.y+s.r+4,52,5);
       ctx.fillStyle=s.prog>0?'#4f8aff':'#ff5340';
       ctx.fillRect(s.x-26,s.y+s.r+4,52*Math.abs(s.prog)/100,5);
@@ -978,7 +981,7 @@ function draw(g){
        (caixas, bidóns, valla) determinista pola posición — parece base militar,
        non un edificio "pousado enriba" da herba. Vai baixo o sprite do HQ;
        as unidades píntanse despois, así que camiñan por riba. */
-    {
+    if(!(typeof hdSi==='function' && hdSi())){   /* TINTA: a base nova xa trae a súa plataforma */
       const M = 14;
       const ax = h.x - M, ay = h.y - M, aw = h.w + M*2, ah = h.h + M*2;
       ctx.fillStyle = '#4a4a42'; ctx.fillRect(ax, ay, aw, ah);
@@ -1070,7 +1073,7 @@ function draw(g){
     if(img){
       /* Sprite escalado para que cuadre coa hitbox h.w x h.h, con un pouco máis de altura */
       const sw = h.w * 1.45, sh = h.h * 1.35;
-      ctx.drawImage(img, cx - sw/2, cy - sh/2 - 4, sw, sh);
+      hdEdificio(ctx, 'hq'+(h.team===0?'Blue':'Red'), cx, h.y+h.h+16, h.w*HQ_ANCHO, h.y+h.h-6); /* TINTA */
     } else {
       /* Fallback rectángulo da v0.4 */
       ctx.fillStyle = h.team===0?'#27406e':'#6e2a22';
@@ -1080,9 +1083,10 @@ function draw(g){
       ctx.fillText('HQ', h.x+h.w/2-8, h.y+h.h/2+4);
     }
     /* Barra de HP encima */
+    if(!hdBarra(ctx, h.x, h.y+h.h+21, h.w, 4, h.hp/h.max, hdBando(h.team))){
     ctx.fillStyle='#000'; ctx.fillRect(h.x,h.y-10,h.w,5);
     ctx.fillStyle=h.team===0?'#4f8aff':'#ff5340';
-    ctx.fillRect(h.x,h.y-10,h.w*Math.max(0,h.hp)/h.max,5);
+    ctx.fillRect(h.x,h.y-10,h.w*Math.max(0,h.hp)/h.max,5); }
   }
   /* Radar Central */
   const r = g.radar;
@@ -1095,8 +1099,8 @@ function draw(g){
   /* Sprite do Radar segundo dono */
   const radarImg = r.owner===0 ? ASSETS.radarBlue : (r.owner===1 ? ASSETS.radarRed : ASSETS.radarNeutral);
   if(radarImg){
-    const sw = r.w * 1.4, sh = r.h * 2.6;  /* máis alto para incluír antena */
-    ctx.drawImage(radarImg, r.x - sw/2, r.y - sh/2 + 6, sw, sh);
+    const sw=0, sh=0; hdEdificio(ctx, 'radar'+(r.owner===0?'Blue':r.owner===1?'Red':'Neutral'), r.x, r.y+30, r.w*1.9, r.y+10);  /* máis alto para incluír antena */
+    
   } else {
     /* Fallback debuxo da v0.4 */
     ctx.fillStyle = r.owner===0?'#27406e':(r.owner===1?'#6e2a22':'#3a3530');
@@ -1117,9 +1121,10 @@ function draw(g){
   }
   /* Etiqueta */
   ctx.fillStyle = '#999'; ctx.font='10px Courier New';
-  ctx.fillText('RADAR', r.x-15, r.y + r.h/2 + 18);
+  if(typeof hdRotulo === 'function' && hdSi()) hdNome(ctx, 'RADAR', r.x, r.y + r.h/2 + 22, 10, '#e6dcc0');
+  else ctx.fillText('RADAR', r.x-15, r.y + r.h/2 + 18);
   /* Barra de progreso */
-  if(Math.abs(r.prog)>2 && Math.abs(r.prog)<100){
+  if(Math.abs(r.prog)>2 && Math.abs(r.prog)<100 && !hdBarra(ctx, r.x-22, r.y+r.h/2+27, 44, 4, Math.abs(r.prog)/100, hdBando(r.prog>0?0:1))){
     ctx.fillStyle='#000'; ctx.fillRect(r.x-22, r.y + r.h/2 + 24, 44, 5);
     ctx.fillStyle = r.prog>0?'#4f8aff':'#ff5340';
     ctx.fillRect(r.x-22, r.y + r.h/2 + 24, 44*Math.abs(r.prog)/100, 5);
@@ -1128,8 +1133,10 @@ function draw(g){
   /* (v0.23) Marcadores de subquests: diamante violeta pulsante */
   if(g.subquests){
     for(const q of g.subquests){
-      if(q._gone || q.done || q.failed) continue;
+      if(q._gone || q.done || q.failed || q.campana) continue;   /* o obxectivo da operación non é un punto do mapa */
       const pulso = 0.5 + 0.5 * Math.sin(g.t * 0.12);
+      const _tq = hdFrecha(ctx, q.x, q.y - 26, g.t, '#b48aff') && hdAro(ctx, q.x, q.y, 15 + pulso, '#b48aff', [7, 5]);
+      if(!_tq){
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.4 * pulso;
       ctx.strokeStyle = '#b48aff';
@@ -1138,6 +1145,7 @@ function draw(g){
       ctx.moveTo(q.x, q.y - 14); ctx.lineTo(q.x + 10, q.y); ctx.lineTo(q.x, q.y + 14); ctx.lineTo(q.x - 10, q.y);
       ctx.closePath(); ctx.stroke();
       ctx.restore();
+      }
       /* a caixa da tecnoloxía */
       if(q.tipo === 'TECNOLOXIA' && !q.done){
         ctx.fillStyle = '#4a4058';
@@ -1254,12 +1262,14 @@ function draw(g){
     ctx.beginPath(); ctx.ellipse(cx2, cy2, R, R * 0.8, 0, a1, a1 + 0.5); ctx.stroke();
     ctx.font = 'bold 9px Courier New';
     ctx.fillStyle = `rgba(${col},0.9)`;
-    ctx.fillText(TXT('hud.escudoCanvas'), cx2 - 62, cy2 - R * 0.8 - 6);
+    if(typeof hdRotulo === 'function' && hdSi()) hdNome(ctx, TXT('hud.escudoCanvas').replace(/^[^A-ZÁÉÍÓÚÑ]+/i, ''), cx2, h.y + h.h + 37, 9, hi === 0 ? '#a9cdf7' : '#f7b3a4');
+    else ctx.fillText(TXT('hud.escudoCanvas'), cx2 - 62, cy2 - R * 0.8 - 6);
     ctx.restore();
   }
   /* (v0.26) Cráteres: as cicatrices do chan */
   if(g.craters){
     for(const cr of g.craters){
+      if(typeof hdCrater === 'function' && hdCrater(ctx, cr)) continue;
       ctx.save();
       ctx.fillStyle = 'rgba(18,14,10,0.5)';
       ctx.beginPath(); ctx.ellipse(cr.x, cr.y, cr.r, cr.r*0.72, 0, 0, 7); ctx.fill();
@@ -1286,7 +1296,7 @@ function draw(g){
      cando se constrúe a caché. Son unha vintena de celas por planta;
      custa menos ca comprobalo. */
   if((window._bioma || 'VERDE') === 'INTERIOR' && typeof PROPS_INTERIOR !== 'undefined'
-     && window._terrainGrid && PROPS_INTERIOR.length){
+     && window._terrainGrid && PROPS_INTERIOR.length && !(typeof hdDentro === 'function' && hdDentro())){
     const gr = window._terrainGrid;
     for(let cy = 0; cy < ROWS; cy++){
       const fila = gr[cy];
@@ -1333,6 +1343,7 @@ function draw(g){
     for(const u of g.units){
       if(!u.inerte || u.dead) continue;
       if(!posVisible(u.x, u.y)) continue;
+      if(hdAro(ctx, u.x, u.y + 6, 15 + 2 * pulso, '#b48aff', [7, 5])){ hdFrecha(ctx, u.x, u.y - 26, g.t, '#b48aff'); if(u._act > 0) hdBarra(ctx, u.x - 12, u.y + 16, 24, 3, u._act / 180, '#b48aff'); continue; }
       ctx.save();
       ctx.strokeStyle = `rgba(180,138,255,${0.35 + 0.4 * pulso})`;
       ctx.lineWidth = 2;
@@ -1370,6 +1381,7 @@ function draw(g){
     }
     const veciño = (w, dx, dy) => g._wallIx.has((w.x + dx*16) + ',' + (w.y + dy*16));
     for(const w of g.walls){
+      if(typeof hdMuro === 'function' && hdMuro(ctx, w)) continue;
       if(w.destroyed){
         ctx.fillStyle = '#3a352c';
         ctx.fillRect(w.x-7, w.y-4, 5, 4); ctx.fillRect(w.x+1, w.y-2, 6, 5);
@@ -1486,7 +1498,8 @@ function draw(g){
       const vi = vs[h % 2];
       const dir = (h >> 4) % RESTOS3D.dirs;
       const im = ASSETS['rst_' + cls + '_' + eq + '_' + vi + '_' + dir];
-      if(im){
+      if(typeof hdCaido === 'function' && hdCaido(ctx, r, h >>> 3)) pintado = true;
+      else if(im){
         const m = RESTOS3D.meta[cls][eq];
         ctx.save();
         ctx.globalAlpha = 0.30;
@@ -1509,12 +1522,13 @@ function draw(g){
     }
     /* ASEGURADO: un aro dourado arredor, non unha caixa por riba. O
        corpo ten que seguir véndose — é o que estás a mirar. */
-    if(r.secured){
+    if(r.secured && !hdT()){
       ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(r.x, r.y + 3, 13, 6, 0, 0, 7); ctx.stroke();
     }
     /* Timer si no asegurado */
-    if(!r.secured && !r.escenario){
+    const _marca = lectCaido(ctx, r);   /* en tinta: reloxo pequeno e só nos teus */
+    if(!_marca && !r.secured && !r.escenario){
       const pct = r.timer/(90*60);
       /* (v1.05) NUNCA VERDE. Isto pintaba en verde mentres quedase máis
          da metade do tempo — a mesma cor exacta que a barra de vida
@@ -1529,7 +1543,7 @@ function draw(g){
     }
     /* Etiqueta — os de escenario non a levan: non son ninguén que
        coñezas, e poñerlles nome converteríaos en obxectivos. */
-    if(!r.escenario){
+    if(!_marca && !r.escenario){
       ctx.fillStyle = r.secured ? '#ffd24a' : '#aa6a60';
       ctx.font='9px Courier New';
       ctx.fillText(r.unit.name, r.x - r.unit.name.length*2.5, r.y-12);
@@ -1550,12 +1564,11 @@ function draw(g){
     else if(tu.team===0) img = ASSETS.turretBlueEmpty;
     else if(tu.team===1) img = ASSETS.turretRedEmpty;
     else img = ASSETS.turretNeutral;
-    const sw = 32, sh = 32;
+    const sw = 62, sh = 62; ctx.imageSmoothingEnabled=true;
     if(img){
       ctx.save();
       ctx.translate(tu.x, tu.y);
-      ctx.rotate(tu.angle || 0);
-      ctx.drawImage(img, -sw/2, -sh/2, sw, sh);
+      hdXira(ctx, tu.occupant&&tu.team<2&&tu.team>=0 ? 'turret'+(tu.team?'Red':'Blue')+'Manned' : tu.team===0?'turretBlueEmpty':tu.team===1?'turretRedEmpty':'turretNeutral', (tu.angle||0)+Math.PI/2, 68, tu.x, tu.y);
       ctx.restore();
     } else {
       ctx.fillStyle = tu.team===0?'#27406e':(tu.team===1?'#6e2a22':'#3a3a3a');
@@ -1565,15 +1578,16 @@ function draw(g){
     /* HP bar (cinza se está baleira, verde/amarela/vermella se ocupada ou neutral) */
     const hpFrac = Math.max(0, tu.hp/tu.max);
     const empty = !tu.occupant && tu.team>=0;  /* baleira pero ten cor de equipo */
+    if(!hdBarra(ctx, tu.x-14, tu.y-24, 28, 2.6, hpFrac, empty ? '#8a8478' : hdVida(hpFrac))){
     ctx.fillStyle = '#000'; ctx.fillRect(tu.x-15, tu.y-22, 30, 3);
     if(empty){
       ctx.fillStyle = '#666';
     } else {
       ctx.fillStyle = hpFrac>0.5?'#7fdc7f':(hpFrac>0.25?'#ffd24a':'#ff5340');
     }
-    ctx.fillRect(tu.x-15, tu.y-22, 30*hpFrac, 3);
+    ctx.fillRect(tu.x-15, tu.y-22, 30*hpFrac, 3); }
     /* Anel de selección */
-    if(tu.sel){
+    if(tu.sel && !hdAro(ctx, tu.x, tu.y, 22, '#f6e3b4', [7, 5])){
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([3,3]);
@@ -1586,12 +1600,12 @@ function draw(g){
       ctx.textAlign = 'center';
       if(tu.team===-1){
         ctx.fillStyle = '#bbb';
-        ctx.fillText(TXT('hud.libre'), tu.x, tu.y + 26);
+        if(hdT()) hdNome(ctx, TXT('hud.libre'), tu.x, tu.y + 28, 8, '#e6dcc0'); else ctx.fillText(TXT('hud.libre'), tu.x, tu.y + 26);
       } else {
         /* Pulsar a etiqueta para chamar a atención */
         const pulse = 0.5 + 0.5*Math.sin(g.t * 0.15);
         ctx.fillStyle = tu.team===0 ? `rgba(127,176,255,${0.55+0.45*pulse})` : `rgba(255,127,127,${0.55+0.45*pulse})`;
-        ctx.fillText('VACIA', tu.x, tu.y + 26);
+        if(hdT()) hdNome(ctx, 'VACIA', tu.x, tu.y + 28, 8, ctx.fillStyle); else ctx.fillText('VACIA', tu.x, tu.y + 26);
       }
       ctx.textAlign = 'start';
     }
@@ -1602,12 +1616,16 @@ function draw(g){
       if(v.destroyed) continue;
       if(v.team === ET && !vehVisible(v, g)) continue;   /* (v0.20) néboa */
       /* (v0.49) sombra do vehículo */
+      /* TANQUE en tinta: 16 xiros de Blender, coma o jeep. Sen as imaxes, o sprite de sempre. */
+      const tqN = v.tipo !== 'TANQUE' ? '' : v.team !== 0 && v.team !== 1 ? 'tankNeutral' : 'tank' + (v.team ? 'Red' : 'Blue') + (v.occupant ? '' : 'Empty');
+      const tqT = !!tqN && typeof HD !== 'undefined' && !!HD.ed && !!HD.ed[tqN] && HD.ed[tqN].width > 0;
+      if(tqT){ ctx.save(); ctx.translate(v.x, v.y); hdXira(ctx, tqN, v.angle||0, 96, v.x, v.y); ctx.restore(); }
       ctx.save();
-      ctx.globalAlpha = 0.26;
+      ctx.globalAlpha = tqT ? 0 : 0.26;
       ctx.fillStyle = '#000';
       ctx.beginPath(); ctx.ellipse(v.x, v.y + (v.tipo==='TANQUE'?15:12), v.tipo==='TANQUE'?20:16, 5, 0, 0, 7); ctx.fill();
       ctx.restore();
-      if(v.tipo === 'TANQUE'){
+      if(v.tipo === 'TANQUE' && !tqT){
         /* (v0.17.2) Sprite do tanque: cañón cara ao SUR na imaxe →
            rotar por (v.angle - π/2) para que o cañón apunte na dirección real */
         const timg = v.team===0 ? ASSETS.tankBlue : (v.team===1 ? ASSETS.tankRed : ASSETS.tankNeutral);
@@ -1631,12 +1649,11 @@ function draw(g){
         else img = ASSETS.jeepNeutral;
       }
       /* Sprite natural cara LESTE → ángulo 0 = leste */
-      const sw = 44, sh = 36;
+      const sw = 80, sh = 65; ctx.imageSmoothingEnabled=true;
       if(img){
         ctx.save();
         ctx.translate(v.x, v.y);
-        ctx.rotate(v.angle || 0);
-        ctx.drawImage(img, -sw/2, -sh/2, sw, sh);
+        hdXira(ctx, v.team===0?'jeepBlue':v.team===1?'jeepRed':'jeepNeutral', v.angle||0, 88, v.x, v.y);
         ctx.restore();
       } else if(v.tipo !== 'TANQUE'){
         /* Fallback */
@@ -1666,11 +1683,12 @@ function draw(g){
       /* HP bar */
       const hpFrac = Math.max(0, v.hp/v.max);
       const empty = !v.occupant && v.team>=0;
+      if(!hdBarra(ctx, v.x-19, v.y-(tqT?48:30), 38, 2.8, hpFrac, empty ? '#8a8478' : hdVida(hpFrac))){
       ctx.fillStyle = '#000'; ctx.fillRect(v.x-22, v.y-26, 44, 3);
       ctx.fillStyle = empty ? '#666' : (hpFrac>0.5?'#7fdc7f':(hpFrac>0.25?'#ffd24a':'#ff5340'));
-      ctx.fillRect(v.x-22, v.y-26, 44*hpFrac, 3);
+      ctx.fillRect(v.x-22, v.y-26, 44*hpFrac, 3); }
       /* Selección */
-      if(v.sel){
+      if(v.sel && !hdAro(ctx, v.x, v.y, tqT ? 40 : 30, '#f6e3b4', [7, 5])){
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1.2;
         ctx.setLineDash([3,3]);
@@ -1683,11 +1701,11 @@ function draw(g){
         ctx.textAlign = 'center';
         if(v.team === -1){
           ctx.fillStyle = '#bbb';
-          ctx.fillText(TXT('hud.libre'), v.x, v.y + 32);
+          if(hdT()) hdNome(ctx, TXT('hud.libre'), v.x, v.y + 32, 8, '#e6dcc0'); else ctx.fillText(TXT('hud.libre'), v.x, v.y + 32);
         } else {
           const pulse = 0.5 + 0.5*Math.sin(g.t * 0.15);
           ctx.fillStyle = v.team===0 ? `rgba(127,176,255,${0.55+0.45*pulse})` : `rgba(255,127,127,${0.55+0.45*pulse})`;
-          ctx.fillText('VACIO', v.x, v.y + 32);
+          if(hdT()) hdNome(ctx, 'VACIO', v.x, v.y + 32, 8, ctx.fillStyle); else ctx.fillText('VACIO', v.x, v.y + 32);
         }
         ctx.textAlign = 'start';
       }
@@ -1726,12 +1744,13 @@ function draw(g){
       /* (v0.49) partículas ao nacer o boom (dedup por posición: o snap do
          convidado re-entrega o mesmo boom en varios frames) */
       if(b.t >= 13 && _fxDedup('b' + (b.x|0) + '_' + (b.y|0), 600)){
-        fxBurst(b.x, b.y, b.big);
+        fxBurst(b.x, b.y, b.big); hdBum(b.x, b.y, b.big);
         /* (v0.83) o que lle faltaba ao bombardeiro non eran máis chispas:
            era a ONDA, e o destello que a capa de luz converte en fogonazo */
         if(typeof efxOnda === 'function') efxOnda(b.x, b.y, b.big);
       }
       b.t -= _fxDt * 60;   /* (v0.49) decae por TEMPO, non por frame do monitor */
+      if(hdT()) continue;
       const prog = 1 - b.t / 14;
       const r = prog * (b.big ? 34 : 16);
       ctx.save();
@@ -1750,6 +1769,7 @@ function draw(g){
   for(const t of g.tracers){
     /* (v0.49) chispas no punto de impacto ao nacer o tracer */
     if(t.t >= 6 && _fxDedup('t' + (t.x2|0) + '_' + (t.y2|0), 140)) fxSparks(t.x2, t.y2, t.team);
+    if(hdTrazo(ctx, t)){ t.t -= _fxDt * 60; continue; }
     /* (v0.25) fogonazo de boca nos primeiros frames — (v0.49) con brillo aditivo */
     if(t.t >= 6){
       ctx.save();
@@ -1774,8 +1794,8 @@ function draw(g){
     t.t -= _fxDt * 60;   /* (v0.49) por tempo real */
   }
   g.tracers=g.tracers.filter(t=>t.t>0);
-  /* Unidades */
-  for(const u of g.units){
+  /* Unidades, de atrás cara a diante */
+  for(const u of [...g.units].sort((a,b)=>a.y-b.y)){
     if(u.dead) continue;
     if(u.inside) continue;  /* dentro dunha torreta — non debuxar */
     if(u.team === ET && !foeVisible(u, g)) continue;   /* (v0.20) néboa */
@@ -1785,6 +1805,7 @@ function draw(g){
     ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(u.x, u.y + 10, 8, 3, 0, 0, 7); ctx.fill();
     ctx.restore();
+    lectAro(ctx, u);
     /* (v0.49) FUME nas feridas graves (só se visible) */
     if(u.hp < u.max * 0.4 && Math.random() < _fxDt * 2.5) fxSmokePuff(u.x, u.y - 6);
     /* (v0.49.1) bob retirado: cos sprites rectangulares parecía un glitch (feedback de Agarfal) */
@@ -1812,6 +1833,10 @@ function draw(g){
         const _golpe = u._golpeT !== undefined && g.t - u._golpeT < 14;
         const _cura  = u._curaT  !== undefined && g.t - u._curaT  < 10;
         const _disp  = u.cool > _fc3 - 12;
+        /* Quen dispara mira a quen dispara, non a onde ía: o trazador di cara a onde. */
+        if(_disp){ for(const t of g.tracers) if(t.team === u.team && Math.abs(t.x1-u.x) < 4 && Math.abs(t.y1-u.y) < 4){ u._dirTiro = spr3dDir(t.x2-t.x1, t.y2-t.y1); break; }
+          if(u._dirTiro !== undefined) u._dir3d = u._dirTiro; }
+        else u._dirTiro = undefined;
         const _est = _golpe ? 'IMPACTO' : _cura ? 'CURAR'
                    : _disp ? 'DISPARAR' : (_mv ? 'ANDAR' : 'REPOUSO');
         const _f3 = _golpe ? Math.min(3, (g.t - u._golpeT) >> 2)
@@ -1826,12 +1851,14 @@ function draw(g){
            F10 para comparar as dúas vías. Para unha unidade reensamblada
            non é unha opción de depuración: o sprite da clase estaría
            mentindo sobre de que está feita. */
+        if(u._sumido > g.t) ctx.globalAlpha = .38;   /* habilidade Desaparecer */
         if(typeof mon3dDebuxar === 'function' &&
            (u.montaxe || (typeof MON3D_ACTIVO !== 'undefined' && MON3D_ACTIVO))){
           if(!u._mont3d) u._mont3d = u.montaxe ? mon3dDeMontaxe(u.montaxe, u.cls) : mon3dDeClase(u.cls);
           _pintado = mon3dDebuxar(ctx, u._mont3d, u.team, u.x, u.y, _est, u._dir3d, _f3);
         }
         if(!_pintado) _pintado = spr3dDebuxar(ctx, u.cls, u.team, u.x, u.y, _est, u._dir3d, _f3);
+        ctx.globalAlpha = 1;
       }
       if(!_pintado) drawRobot(ctx, u.x, u.y, u.cls, u.team, _fr, _fc);
       if(typeof debuxarDano === 'function') debuxarDano(ctx, u, g);
@@ -1856,12 +1883,13 @@ function draw(g){
        dez píxeles máis ca un GRUNT e o nome caíalle na cabeza. `_cima` é
        o bordo de arriba do robot; o que ía en y-14 vai agora en _cima e
        o que ía en y-16 en _cima-2, así que se conserva a separación. */
-    const _cima = u.y + 8 - (typeof spr3dAlto === 'function' ? spr3dAlto(u.cls) : 22);
+    const _cima = u.y + 8 - (typeof spr3dAlto === 'function' ? ((u._mont3d && u._mont3d._alto) || spr3dAlto(u.cls)) : 22);
     /* (v0.24.1) Veterano de VOLT: nome vermello — sabes a quen estás matando */
+    const _pl = lectPlaca(ctx, u, _cima);   /* distintivo e vida; o nome vai por riba */
     if(u._voltVet && !u.dead){
       ctx.fillStyle = '#ff7a5a';
       ctx.font = '8px Courier New';
-      ctx.fillText(u.name, u.x - 12, _cima);
+      if(!hdNome(ctx, u.name, u.x, _cima - 2 - _pl, 7.5, '#ff9a7e')) ctx.fillText(u.name, u.x - 12, _cima);
       ctx.fillStyle = c;
     }
     /* (v0.23.2) Acentos de identidade: medalla (pixel dourado fixo) + soldadura (reensamblado) */
@@ -1895,8 +1923,8 @@ function draw(g){
     /* O recadro de selección envolve o sprite REAL. Eran 20×24 fixos,
        que daban xusto cando todas as clases medían o mesmo; un HEAVY de
        42 de ancho saíase por ambos lados. */
-    if(u.sel){
-      const _an = typeof spr3dAncho === 'function' ? spr3dAncho(u.cls) : 20;
+    if(u.sel && !hdT()){
+      const _an = typeof spr3dAncho === 'function' ? ((u._mont3d && u._mont3d._ancho) || spr3dAncho(u.cls)) : 20;
       ctx.strokeStyle = '#fff';
       ctx.strokeRect(u.x - _an/2 - 1, _cima - 1, _an + 2, u.y + 8 - _cima + 2);
     }
@@ -1907,13 +1935,14 @@ function draw(g){
       ctx.fillRect(u.x-4, _cima, 8, 2);
       ctx.fillRect(u.x-2, _cima - 2, 4, 2);
     }
+    if(!_pl && !hdBarra(ctx, u.x-8, u.y+12, 16, 2.2, u.hp/u.max, hdVida(u.hp/u.max))){
     ctx.fillStyle='#000'; ctx.fillRect(u.x-8,u.y+9,16,3);
     ctx.fillStyle=u.hp>u.max*0.34?'#7fdc7f':'#ff5340';
-    ctx.fillRect(u.x-8,u.y+9,16*Math.max(0,u.hp)/u.max,3);
+    ctx.fillRect(u.x-8,u.y+9,16*Math.max(0,u.hp)/u.max,3); }
     if(u.sel || (u.warned && u.team===PT && !u.dead)){
       ctx.fillStyle='#ffd24a'; ctx.font='10px Courier New';
       const _lbl2 = (g.modo === 'mundial' && u.dorsal) ? u.dorsal + '·' + u.name : u.name;
-      ctx.fillText(_lbl2, u.x - _lbl2.length*3, _cima - 2);
+      if(!hdNome(ctx, _lbl2, u.x, _cima - 3 - _pl, 8.5, '#ffd24a')) ctx.fillText(_lbl2, u.x - _lbl2.length*3, _cima - 2);
     }
   }
   /* (v0.49.1) luz ambiental retirada: ensuciaba a paleta fósforo (feedback de Agarfal) */
@@ -1944,9 +1973,10 @@ function draw(g){
   }catch(e){ console.error('[efectos]', e); }
   /* Info producción */
   const p=g.prod[PT];
-  $('prodinfo').textContent = p
+  const _pon = (el, v) => { if(el && el._txt !== v){ el._txt = v; el.textContent = v; } };   /* reescribir o mesmo texto 60 veces por segundo obriga a recolocar a páxina */
+  _pon($('prodinfo'), p
     ? TXT('hud.fabricando', {cls: clsLabel(p.cls), s: Math.ceil(p.left/60), n: g.sectors.filter(s=>s.owner===PT).length, pct: Math.round((1-prodFactor(g,PT))*100)})
-    : TXT('hud.colaLibre', {n: g.sectors.filter(s=>s.owner===PT).length});
+    : TXT('hud.colaLibre', {n: g.sectors.filter(s=>s.owner===PT).length}));
   /* (v0.22) Botón de muro: só visible con ENGINEER seleccionado */
   $('pMuro').style.display = g.units.some(u => u.team===PT && !u.dead && !u.inside && u.sel && u.eng) ? '' : 'none';
   /* (v0.11) Indicador de formación */
@@ -1955,11 +1985,11 @@ function draw(g){
     if(formacionAtiva){
       formInfo.style.color = '#7fdc7f';
       formInfo.style.borderColor = '#7fdc7f';
-      formInfo.textContent = TXT('hud.formOn');
+      _pon(formInfo, TXT('hud.formOn'));
     } else {
       formInfo.style.color = '#888';
       formInfo.style.borderColor = '#555';
-      formInfo.textContent = TXT('hud.formOff');
+      _pon(formInfo, TXT('hud.formOff'));
     }
   }
   /* Indicador del radar central */
@@ -1972,15 +2002,15 @@ function draw(g){
   if(g.radar.owner === PT){
     radarInfo.style.color = '#4f8aff';
     radarInfo.style.borderColor = '#4f8aff';
-    radarInfo.textContent = TXT('hud.radarTeu');
+    _pon(radarInfo, TXT('hud.radarTeu'));
   } else if(g.radar.owner === ET){
     radarInfo.style.color = '#ff5340';
     radarInfo.style.borderColor = '#ff5340';
-    radarInfo.textContent = TXT('hud.radarInimigo');
+    _pon(radarInfo, TXT('hud.radarInimigo'));
   } else {
     radarInfo.style.color = '#8a6200';
     radarInfo.style.borderColor = '#8a6200';
-    radarInfo.textContent = TXT('hud.radarNeutral');
+    _pon(radarInfo, TXT('hud.radarNeutral'));
   }
 }
 

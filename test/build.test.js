@@ -91,8 +91,13 @@ proba('o arnés de probas carga os mesmos módulos que o index', () => {
   const FORA_DO_ARNES = new Set([
     '19-sprites.js',    /* debuxo a lenzo: nada que simular sen canvas */
     '19b-banco.js',     /* banco de sprites por clase, megas de base64 */
+    '19b2-heavy.js',    /* atlas en tinta do HEAVY, en base64 */
     '19c-orde.js',      /* táboa de orde de capas */
     '19d-pezas.js',     /* atlas por peza, tamén en base64 */
+    '19d2-pezas-tinta.js',  /* datos das pezas en tinta; próbanse en pezas-tinta.test.js */
+    '19e2-montar-tinta.js',
+    '19d3-anacos.js',   /* datos: onde está cada peza solta no atlas */
+    '26-explosion-pezas.js', /* debuxo a lenzo */
     '19e-montar.js',    /* compón sobre lenzo; próbase aparte en montaxe.test.js */
   ]);
 

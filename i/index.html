@@ -7,6 +7,7 @@
      (js/00-preambulo.js), a fonte única. Así non pode quedar rancio. -->
 <title>TUERCA</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aaa.css">
 </head>
 <body>
 <h1>■ TUERCA <span id="vHangar" style="font-size:12px; color:#7fdc7f; letter-spacing:1px;"></span></h1>
@@ -31,6 +32,8 @@
     <button id="btnStart" class="b-primario" data-icona="op"></button>
     <button id="btnLang" data-icona="idioma" title="Idioma / Language"></button>
   </div>
+  <!-- O taller vai á vista: estaba dúas pantallas para dentro, no fondo de DESPECE, e ninguén o atopaba. -->
+  <button id="btnTaller" data-icona="despece"></button>
 
   <div class="grupo">
     <span class="rotulo" data-rot="rot.operacions"><!-- énchese en aplicarIdioma() --></span>
@@ -99,7 +102,7 @@
 <div id="debrief" class="scr" style="display:none;">
   <h2 id="dbTitle">// Informe de operación</h2>
   <div id="dbBody" class="small"></div>
-  <div class="row"><button id="btnBack">Volver al hangar</button></div>
+  <div class="row"><button id="btnBack">Volver al hangar</button> <button id="btnBackTaller" data-icona="despece"></button></div>
 </div>
 
 <!-- ===================== BRIEFING (v0.11) ===================== -->
@@ -156,6 +159,7 @@
 <script src="js/config.js"></script>
 <script src="js/00-preambulo.js"></script>
 <script src="js/00b-i18n.js"></script>
+<script src="js/00c-campana-textos.js"></script>
 <script src="js/01-nucleo-datos.js"></script>
 <script src="js/01b-assets.js"></script>
 <script src="js/01c-props.js"></script>
@@ -163,6 +167,7 @@
 <script src="js/02-pvp-lobby.js"></script>
 <script src="js/03-pvp-sync.js"></script>
 <script src="js/04-progresion.js"></script>
+<script src="js/04b-habilidades.js"></script>
 <script src="js/05-mapa-camara-neboa.js"></script>
 <script src="js/06-audio-voces.js"></script>
 <script src="js/06b-voz.js"></script>
@@ -180,14 +185,27 @@
 <script src="js/17-ambiente.js"></script>
 <script src="js/18-efectos.js"></script>
 <script src="js/19b-banco.js"></script>
+<script src="js/19b2-heavy.js"></script>
 <script src="js/19-sprites.js"></script>
+<script src="js/07d-obstaculos.js"></script>
+<script src="js/07c-terreo-hd.js"></script>
+<script src="js/07e-interior-hd.js"></script>
+<script src="js/07f-efectos-tinta.js"></script>
+<script src="js/07g-nitidez-retratos.js"></script>
+<script src="js/07h-lectura.js"></script>
 <script src="js/19c-orde.js"></script>
 <script src="js/19d-pezas.js"></script>
 <script src="js/19e-montar.js"></script>
+<script src="js/19d2-pezas-tinta.js"></script>
+<script src="js/19d3-anacos.js"></script>
+<script src="js/19e2-montar-tinta.js"></script>
 <script src="js/20-titorial.js"></script>
 <script src="js/21-interludio.js"></script>
 <script src="js/22-operacions.js"></script>
 <script src="js/23-campana.js"></script>
+<script src="js/24-primeiro-acto.js"></script>
+<script src="js/25-habilidades-ui.js"></script>
+<script src="js/26-explosion-pezas.js"></script>
 <script src="js/99-boot.js"></script>
 </body>
 </html>
